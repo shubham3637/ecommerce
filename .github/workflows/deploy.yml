@@ -1,0 +1,86 @@
+name: Build on GitHub Actions & Deploy Ready Output to DigitalOcean
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: shreejiva-deployment
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install Dependencies on GitHub Actions Cloud
+        run: npm ci
+
+      - name: Build Next.js Application on GitHub Cloud
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000' }}
+          NEXT_PUBLIC_DEFAULT_CURRENCY: ${{ secrets.NEXT_PUBLIC_DEFAULT_CURRENCY || 'INR' }}
+          NEXT_PUBLIC_DEFAULT_LOCALE: ${{ secrets.NEXT_PUBLIC_DEFAULT_LOCALE || 'en-IN' }}
+        run: npm run build
+
+      - name: Compress Ready Build Artifacts
+        run: |
+          ITEMS=".next package.json package-lock.json next.config.ts src scripts"
+          if [ -d "public" ]; then
+            ITEMS="$ITEMS public"
+          fi
+          tar -czf deploy.tar.gz $ITEMS
+
+      - name: Upload Ready Artifact to DigitalOcean via SCP Password
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          password: ${{ secrets.DO_PASSWORD }}
+          port: ${{ secrets.DO_PORT || 22 }}
+          source: "deploy.tar.gz"
+          target: "/tmp/"
+
+      - name: Extract & Reload PM2 on DigitalOcean (Zero Build Load on Server)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          password: ${{ secrets.DO_PASSWORD }}
+          port: ${{ secrets.DO_PORT || 22 }}
+          script: |
+            set -e
+            TARGET_DIR="${{ secrets.DO_PATH }}"
+            if [ -z "$TARGET_DIR" ]; then
+              if [ -d "/root/shreejiva" ]; then
+                TARGET_DIR="/root/shreejiva"
+              elif [ -d "/var/www/shreejiva" ]; then
+                TARGET_DIR="/var/www/shreejiva"
+              else
+                TARGET_DIR="/root/shreejiva"
+              fi
+            fi
+            APP_PORT="${{ secrets.DO_APP_PORT || 3000 }}"
+            echo "Deploying Shreejiva artifacts to $TARGET_DIR on port $APP_PORT..."
+            mkdir -p "$TARGET_DIR" "$TARGET_DIR/uploads"
+            cd "$TARGET_DIR"
+            rm -rf .next
+            tar -xzf /tmp/deploy.tar.gz -C "$TARGET_DIR/"
+            rm -f /tmp/deploy.tar.gz
+            export PATH=$PATH:/usr/local/bin:$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node 2>/dev/null | tail -n 1)/bin
+            npm install --omit=dev --no-audit --no-fund
+            PORT="$APP_PORT" pm2 reload shreejiva --update-env || PORT="$APP_PORT" pm2 restart shreejiva --update-env || PORT="$APP_PORT" pm2 start npm --name "shreejiva" --cwd "$TARGET_DIR" -- start
+            pm2 save
