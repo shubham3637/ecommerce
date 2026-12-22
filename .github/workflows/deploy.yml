@@ -65,15 +65,17 @@ jobs:
             set -e
             TARGET_DIR="${{ secrets.DO_PATH }}"
             if [ -z "$TARGET_DIR" ]; then
-              if [ -d "/root/shreejiva" ]; then
+              if [ -d "/root/ecommerce" ]; then
+                TARGET_DIR="/root/ecommerce"
+              elif [ -d "/root/shreejiva" ]; then
                 TARGET_DIR="/root/shreejiva"
-              elif [ -d "/var/www/shreejiva" ]; then
-                TARGET_DIR="/var/www/shreejiva"
+              elif [ -d "/var/www/ecommerce" ]; then
+                TARGET_DIR="/var/www/ecommerce"
               else
-                TARGET_DIR="/root/shreejiva"
+                TARGET_DIR="/root/ecommerce"
               fi
             fi
-            APP_PORT="${{ secrets.DO_APP_PORT || 3000 }}"
+            APP_PORT="${{ secrets.DO_APP_PORT || 3012 }}"
             echo "Deploying Shreejiva artifacts to $TARGET_DIR on port $APP_PORT..."
             mkdir -p "$TARGET_DIR" "$TARGET_DIR/uploads"
             cd "$TARGET_DIR"
