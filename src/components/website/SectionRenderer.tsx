@@ -1,0 +1,760 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Cpu,
+  Globe,
+  Headphones,
+  HeartHandshake,
+  Layers,
+  Lock,
+  Mail,
+  MapPin,
+  Palette,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Truck,
+  Zap,
+} from "lucide-react";
+import { SafeImage } from "@/components/website/SafeImage";
+import { FaqAccordion } from "@/components/website/FaqAccordion";
+import { EnquiryForm } from "@/components/website/EnquiryForm";
+import { WhatsAppButton } from "@/components/website/WhatsAppButton";
+import { TestimonialGallery } from "@/components/website/TestimonialGallery";
+import { JsonLd } from "@/components/common/JsonLd";
+import { FadeIn } from "@/components/common/MotionPrimitives";
+import { buildGeneralWhatsAppUrl } from "@/lib/utils/whatsapp";
+import {
+  getActiveServices,
+  getActiveTestimonials,
+  getPublishedProducts,
+} from "@/services/public-data";
+import { formatCurrency } from "@/lib/utils/format";
+import type { PageSection, WebsiteSettingsDTO } from "@/types";
+import { cn } from "@/lib/utils/cn";
+
+const ICON_LOOKUP = {
+  Sparkles,
+  ShieldCheck,
+  Zap,
+  Layers,
+  Globe,
+  Compass,
+  Award,
+  TrendingUp,
+  Clock,
+  HeartHandshake,
+  CheckCircle2,
+  Cpu,
+  Palette,
+  Truck,
+  Headphones,
+  Lock,
+  Briefcase,
+} as const;
+
+function DynamicIcon({ name, className }: { name?: string; className?: string }) {
+  const Icon =
+    ICON_LOOKUP[name as keyof typeof ICON_LOOKUP] || Sparkles;
+  return <Icon className={className} />;
+}
+
+export async function SectionRenderer({
+  sections,
+  settings,
+}: {
+  sections: PageSection[];
+  settings: WebsiteSettingsDTO;
+}) {
+  const enabled = [...(sections || [])]
+    .filter((s) => s.enabled !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+  if (enabled.length === 0) return null;
+
+  return (
+    <div>
+      {enabled.map(async (section) => {
+        switch (section.type) {
+          case "hero": {
+            const d = section.data;
+            const centered = d.alignment === "center";
+            return (
+              <section
+                key={section.id}
+                className="relative overflow-hidden py-20 sm:py-28"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div
+                    className={cn(
+                      "grid grid-cols-1 items-center gap-12",
+                      d.image && !centered && "lg:grid-cols-2"
+                    )}
+                  >
+                    <FadeIn
+                      className={cn(
+                        centered && "mx-auto max-w-3xl text-center"
+                      )}
+                    >
+                      {d.badge && (
+                        <span className="inline-flex rounded-full border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/8 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--brand-primary)]">
+                          {d.badge}
+                        </span>
+                      )}
+                      {section.heading && (
+                        <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-neutral-950 sm:text-5xl lg:text-6xl">
+                          {section.heading}
+                        </h1>
+                      )}
+                      {section.subheading && (
+                        <p
+                          className={cn(
+                            "mt-5 text-lg leading-relaxed text-neutral-600",
+                            centered ? "mx-auto max-w-2xl" : "max-w-xl"
+                          )}
+                        >
+                          {section.subheading}
+                        </p>
+                      )}
+                      <div
+                        className={cn(
+                          "mt-8 flex flex-wrap gap-3",
+                          centered && "justify-center"
+                        )}
+                      >
+                        {d.primaryCtaText && d.primaryCtaUrl && (
+                          <Link
+                            href={d.primaryCtaUrl}
+                            className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-semibold text-white transition hover:opacity-90"
+                          >
+                            {d.primaryCtaText}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        )}
+                        {d.secondaryCtaText && d.secondaryCtaUrl && (
+                          <Link
+                            href={d.secondaryCtaUrl}
+                            className="inline-flex h-12 items-center rounded-xl border border-neutral-300 bg-white px-6 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-50"
+                          >
+                            {d.secondaryCtaText}
+                          </Link>
+                        )}
+                      </div>
+                    </FadeIn>
+                    {d.image && (
+                      <FadeIn delay={0.1}>
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-neutral-100 shadow-lg">
+                          <SafeImage
+                            src={d.image}
+                            alt={d.imageAlt || section.heading || "Hero"}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      </FadeIn>
+                    )}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "text_image": {
+            const d = section.data;
+            const imgLeft = d.imagePosition === "left";
+            return (
+              <section key={section.id} className="py-20 sm:py-24">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+                    <FadeIn
+                      className={cn(
+                        "space-y-5",
+                        imgLeft && d.image && "lg:order-2"
+                      )}
+                    >
+                      {section.subheading && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                          {section.subheading}
+                        </p>
+                      )}
+                      {section.heading && (
+                        <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                      {d.body && (
+                        <p className="whitespace-pre-line text-base leading-relaxed text-neutral-600">
+                          {d.body}
+                        </p>
+                      )}
+                      {d.highlights && d.highlights.length > 0 && (
+                        <ul className="space-y-2.5 pt-2">
+                          {d.highlights.map((h, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2.5 text-sm text-neutral-700"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {d.ctaText && d.ctaUrl && (
+                        <div className="pt-2">
+                          <Link
+                            href={d.ctaUrl}
+                            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+                          >
+                            {d.ctaText}
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </div>
+                      )}
+                    </FadeIn>
+
+                    {d.image && (
+                      <FadeIn
+                        delay={0.1}
+                        className={cn(imgLeft && "lg:order-1")}
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-neutral-100 shadow-md">
+                          <SafeImage
+                            src={d.image}
+                            alt={d.imageAlt || section.heading || "Section"}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
+                      </FadeIn>
+                    )}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "gallery": {
+            const d = section.data;
+            const colClass =
+              d.columns === 2
+                ? "sm:grid-cols-2"
+                : d.columns === 4
+                  ? "sm:grid-cols-2 lg:grid-cols-4"
+                  : "sm:grid-cols-2 lg:grid-cols-3";
+            return (
+              <section key={section.id} className="py-20 bg-white">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  {(section.heading || section.subheading) && (
+                    <div className="mb-12 max-w-2xl">
+                      {section.subheading && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                          {section.subheading}
+                        </p>
+                      )}
+                      {section.heading && (
+                        <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950">
+                          {section.heading}
+                        </h2>
+                      )}
+                    </div>
+                  )}
+                  <div className={cn("grid grid-cols-1 gap-6", colClass)}>
+                    {d.images.map((img, i) => (
+                      <FadeIn key={i} delay={i * 0.04}>
+                        <figure className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-neutral-50">
+                          <div className="relative aspect-[4/3] overflow-hidden">
+                            <SafeImage
+                              src={img.url}
+                              alt={img.alt || img.caption || "Gallery image"}
+                              fill
+                              className="object-cover transition duration-500 group-hover:scale-105"
+                            />
+                          </div>
+                          {img.caption && (
+                            <figcaption className="px-4 py-3 text-xs text-neutral-600">
+                              {img.caption}
+                            </figcaption>
+                          )}
+                        </figure>
+                      </FadeIn>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "features": {
+            return (
+              <section
+                key={section.id}
+                className="py-20 sm:py-24 bg-[var(--surface-muted)]/60 border-y border-[var(--border-subtle)]"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  {(section.heading || section.subheading) && (
+                    <div className="mb-12 max-w-2xl">
+                      {section.subheading && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                          {section.subheading}
+                        </p>
+                      )}
+                      {section.heading && (
+                        <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {section.data.items.map((item, i) => (
+                      <FadeIn key={i} delay={i * 0.05}>
+                        <div className="h-full rounded-2xl border border-[var(--border-subtle)] bg-white p-7 transition hover:-translate-y-0.5 hover:shadow-md">
+                          <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                            <DynamicIcon name={item.icon} className="h-5 w-5" />
+                          </div>
+                          <h3 className="text-lg font-semibold text-neutral-900">
+                            {item.title}
+                          </h3>
+                          {item.description && (
+                            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                      </FadeIn>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "services": {
+            if (!settings.features?.showServices) return null;
+            const services = await getActiveServices(section.data.limit ?? 6);
+            if (services.length === 0) return null;
+            return (
+              <section key={section.id} className="py-20 sm:py-24">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="max-w-2xl">
+                      {section.subheading && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                          {section.subheading}
+                        </p>
+                      )}
+                      {section.heading && (
+                        <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                    </div>
+                    {section.data.showCta !== false && (
+                      <Link
+                        href={section.data.ctaUrl || "/services"}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+                      >
+                        {section.data.ctaText || "View all services"}
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {services.map((svc, i) => (
+                      <FadeIn key={svc._id} delay={i * 0.05}>
+                        <Link
+                          href={`/services/${svc.slug}`}
+                          className="group flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-white p-7 transition hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-lg"
+                        >
+                          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-white">
+                            <DynamicIcon name={svc.icon} className="h-5 w-5" />
+                          </div>
+                          <h3 className="text-xl font-semibold text-neutral-900">
+                            {svc.title}
+                          </h3>
+                          <p className="mt-2.5 flex-1 text-sm leading-relaxed text-neutral-600">
+                            {svc.shortDescription}
+                          </p>
+                          <div className="mt-6 flex items-center justify-between pt-4 border-t border-neutral-100 text-sm">
+                            <span className="font-medium text-neutral-500">
+                              {svc.priceLabel || "Custom quote"}
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)]">
+                              Details <ArrowRight className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+                        </Link>
+                      </FadeIn>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "products": {
+            const { items: products } = await getPublishedProducts({
+              limit: section.data.limit ?? 8,
+              featuredOnly: section.data.featuredOnly,
+              categorySlug: section.data.categorySlug || undefined,
+            });
+            if (products.length === 0) return null;
+            return (
+              <section key={section.id} className="py-20 sm:py-24 bg-white">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="max-w-2xl">
+                      {section.subheading && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                          {section.subheading}
+                        </p>
+                      )}
+                      {section.heading && (
+                        <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                    </div>
+                    {section.data.showCta !== false && (
+                      <Link
+                        href={section.data.ctaUrl || "/products"}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+                      >
+                        {section.data.ctaText || "Explore catalog"}
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {products.map((prod, i) => (
+                      <FadeIn key={prod._id} delay={i * 0.04}>
+                        <Link
+                          href={`/products/${prod.slug}`}
+                          className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--site-bg)] transition hover:-translate-y-0.5 hover:shadow-lg"
+                        >
+                          <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-100">
+                            {prod.images?.[0]?.url ? (
+                              <SafeImage
+                                src={prod.images[0].url}
+                                alt={prod.images[0].alt || prod.name}
+                                fill
+                                className="object-cover transition duration-500 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-xs text-neutral-400">
+                                No image
+                              </div>
+                            )}
+                            {prod.category?.name && (
+                              <span className="absolute left-3 top-3 rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-medium text-neutral-800 backdrop-blur-sm">
+                                {prod.category.name}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-1 flex-col p-5">
+                            <h3 className="text-base font-semibold text-neutral-900 group-hover:text-[var(--brand-primary)] transition">
+                              {prod.name}
+                            </h3>
+                            <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-neutral-600">
+                              {prod.shortDescription}
+                            </p>
+                            <div className="mt-4 flex items-baseline gap-2">
+                              <span className="text-lg font-bold text-neutral-950">
+                                {formatCurrency(prod.price, prod.currency)}
+                              </span>
+                              {prod.compareAtPrice ? (
+                                <span className="text-xs text-neutral-400 line-through">
+                                  {formatCurrency(prod.compareAtPrice, prod.currency)}
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                        </Link>
+                      </FadeIn>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "testimonials": {
+            const testimonials = await getActiveTestimonials({
+              limit: section.data.limit ?? 6,
+              featuredOnly: section.data.featuredOnly,
+            });
+            if (testimonials.length === 0) return null;
+            return (
+              <section
+                key={section.id}
+                className="py-20 sm:py-24 bg-[var(--surface-muted)]/60 border-y border-[var(--border-subtle)]"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="mb-12 max-w-2xl">
+                    {section.subheading && (
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                        {section.subheading}
+                      </p>
+                    )}
+                    {section.heading && (
+                      <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                        {section.heading}
+                      </h2>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {testimonials.map((t, i) => (
+                      <FadeIn key={t._id} delay={i * 0.05}>
+                        <div className="flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-white p-7">
+                          <div className="flex items-center gap-0.5 text-amber-400">
+                            {Array.from({ length: t.rating }).map((_, idx) => (
+                              <Star key={idx} className="h-4 w-4 fill-current" />
+                            ))}
+                          </div>
+                          <p className="mt-4 flex-1 text-sm leading-relaxed text-neutral-700">
+                            &ldquo;{t.review}&rdquo;
+                          </p>
+                          {t.images && t.images.length > 0 && (
+                            <TestimonialGallery
+                              images={t.images}
+                              customerName={t.customerName}
+                            />
+                          )}
+                          <div className="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-4">
+                            {t.avatar ? (
+                              <div className="relative h-10 w-10 overflow-hidden rounded-full bg-neutral-100">
+                                <SafeImage
+                                  src={t.avatar}
+                                  alt={t.customerName}
+                                  fill
+                                  className="object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-primary)]/10 text-xs font-bold text-[var(--brand-primary)]">
+                                {t.customerName.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                            <div>
+                              <p className="text-sm font-semibold text-neutral-900">
+                                {t.customerName}
+                              </p>
+                              <p className="text-xs text-neutral-500">
+                                {[t.designation, t.company]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </FadeIn>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          case "faq": {
+            if (!section.data.items?.length) return null;
+            const faqSchema = {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: section.data.items.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: item.answer,
+                },
+              })),
+            };
+            return (
+              <section key={section.id} className="py-20 sm:py-24">
+                <JsonLd data={faqSchema} />
+                <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+                  <div className="mb-10 text-center">
+                    {section.subheading && (
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                        {section.subheading}
+                      </p>
+                    )}
+                    {section.heading && (
+                      <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950">
+                        {section.heading}
+                      </h2>
+                    )}
+                  </div>
+                  <FaqAccordion items={section.data.items} />
+                </div>
+              </section>
+            );
+          }
+
+          case "cta": {
+            const d = section.data;
+            const variant = d.variant || "dark";
+            const shellClass =
+              variant === "accent"
+                ? "bg-[var(--brand-primary)] text-white"
+                : variant === "light"
+                  ? "bg-white border border-[var(--border-subtle)] text-neutral-900"
+                  : "bg-[#111315] text-white";
+            return (
+              <section key={section.id} className="py-16 sm:py-20">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <FadeIn>
+                    <div
+                      className={cn(
+                        "rounded-3xl px-8 py-14 text-center sm:px-16 sm:py-20",
+                        shellClass
+                      )}
+                    >
+                      {section.heading && (
+                        <h2 className="mx-auto max-w-3xl font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                      {section.subheading && (
+                        <p
+                          className={cn(
+                            "mx-auto mt-4 max-w-2xl text-base",
+                            variant === "light"
+                              ? "text-neutral-600"
+                              : "text-neutral-200/90"
+                          )}
+                        >
+                          {section.subheading}
+                        </p>
+                      )}
+                      <div className="mt-8 flex flex-wrap justify-center gap-3">
+                        <Link
+                          href={d.primaryCtaUrl}
+                          className={cn(
+                            "inline-flex h-12 items-center gap-2 rounded-xl px-6 text-sm font-semibold transition",
+                            variant === "light"
+                              ? "bg-[var(--brand-primary)] text-white hover:opacity-90"
+                              : "bg-white text-neutral-950 hover:bg-neutral-100"
+                          )}
+                        >
+                          {d.primaryCtaText}
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        {d.secondaryCtaText && d.secondaryCtaUrl && (
+                          <Link
+                            href={d.secondaryCtaUrl}
+                            className={cn(
+                              "inline-flex h-12 items-center rounded-xl border px-6 text-sm font-semibold transition",
+                              variant === "light"
+                                ? "border-neutral-300 text-neutral-800 hover:bg-neutral-50"
+                                : "border-white/30 text-white hover:bg-white/10"
+                            )}
+                          >
+                            {d.secondaryCtaText}
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </FadeIn>
+                </div>
+              </section>
+            );
+          }
+
+          case "contact": {
+            const showDetails = section.data.showDetails !== false;
+            const waUrl = buildGeneralWhatsAppUrl(
+              settings.whatsapp,
+              settings.siteName
+            );
+            return (
+              <section key={section.id} className="py-20 sm:py-24">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div
+                    className={cn(
+                      "grid grid-cols-1 gap-12",
+                      showDetails && "lg:grid-cols-5"
+                    )}
+                  >
+                    {showDetails && (
+                      <div className="space-y-6 lg:col-span-2">
+                        {section.subheading && (
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                            {section.subheading}
+                          </p>
+                        )}
+                        <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950">
+                          {section.heading || "Get in touch"}
+                        </h2>
+                        <div className="space-y-4 text-sm text-neutral-600">
+                          {settings.contactEmail && (
+                            <div className="flex items-start gap-3">
+                              <Mail className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
+                              <div>
+                                <p className="font-semibold text-neutral-900">Email</p>
+                                <p>{settings.contactEmail}</p>
+                              </div>
+                            </div>
+                          )}
+                          {settings.contactPhone && (
+                            <div className="flex items-start gap-3">
+                              <Phone className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
+                              <div>
+                                <p className="font-semibold text-neutral-900">Phone</p>
+                                <p>{settings.contactPhone}</p>
+                              </div>
+                            </div>
+                          )}
+                          {settings.address && (
+                            <div className="flex items-start gap-3">
+                              <MapPin className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
+                              <div>
+                                <p className="font-semibold text-neutral-900">Address</p>
+                                <p>{settings.address}</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        {waUrl && (
+                          <div className="pt-2">
+                            <WhatsAppButton
+                              href={waUrl}
+                              label={settings.whatsapp?.buttonLabel || "Chat on WhatsApp"}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div
+                      className={cn(
+                        "rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8 shadow-xs",
+                        showDetails ? "lg:col-span-3" : "mx-auto w-full max-w-2xl"
+                      )}
+                    >
+                      <EnquiryForm
+                        source="section-contact"
+                        submitLabel={section.data.submitLabel || "Send enquiry"}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          default:
+            return null;
+        }
+      })}
+    </div>
+  );
+}

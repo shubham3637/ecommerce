@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #1b4332;
+  --brand-secondary: #111315;
+  --brand-accent: #b45309;
+  --site-bg: #faf9f7;
+  --site-fg: #111315;
+  --surface: #ffffff;
+  --surface-muted: #f3f1ec;
+  --border-subtle: #e6e3dc;
+  --text-muted: #5c6270;
+}
+
+@theme inline {
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-background: var(--site-bg);
+  --color-foreground: var(--site-fg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-muted: var(--text-muted);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--site-bg);
+  color: var(--site-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Rich editorial typography for sanitized CMS HTML content */
+.editorial-content h1,
+.editorial-content h2,
+.editorial-content h3,
+.editorial-content h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--site-fg);
+  letter-spacing: -0.02em;
+  margin-top: 1.75em;
+  margin-bottom: 0.6em;
+  line-height: 1.25;
+}
+.editorial-content h2 { font-size: 1.6rem; }
+.editorial-content h3 { font-size: 1.25rem; }
+.editorial-content p {
+  margin-bottom: 1.15em;
+  line-height: 1.75;
+  color: #363b45;
+}
+.editorial-content ul,
+.editorial-content ol {
+  margin: 1em 0 1.25em 1.5em;
+  line-height: 1.75;
+  color: #363b45;
+}
+.editorial-content ul { list-style-type: disc; }
+.editorial-content ol { list-style-type: decimal; }
+.editorial-content li { margin-bottom: 0.35em; }
+.editorial-content blockquote {
+  border-left: 3px solid var(--brand-primary);
+  padding: 0.5rem 1.25rem;
+  margin: 1.5rem 0;
+  background: var(--surface-muted);
+  color: #272b33;
+  font-style: italic;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.editorial-content a {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.editorial-content img {
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  height: auto;
+}
+.editorial-content pre {
+  background: #14171c;
+  color: #f3f4f6;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  font-size: 0.875rem;
+}
+.editorial-content code {
+  background: var(--surface-muted);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.3rem;
+  font-size: 0.88em;
+}
+.editorial-content pre code {
+  background: transparent;
+  padding: 0;
+}
+.editorial-content hr {
+  border-color: var(--border-subtle);
+  margin: 2rem 0;
+}
+
+/* Custom sleek scrollbars for admin sidebar & tables */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1cdc4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b5b0a5;
+}
+
+/* Floating WhatsApp & Instagram animations */
+@keyframes float-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%, 100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes float-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes float-wiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1.08);
+  }
+  25% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(8deg) scale(1.08);
+  }
+}
+
+.animate-pulse-ring {
+  animation: float-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-float-bob {
+  animation: float-bob 3.4s ease-in-out infinite;
+}
+
+.group:hover .group-hover-wiggle {
+  animation: float-wiggle 0.45s ease-in-out;
+}
