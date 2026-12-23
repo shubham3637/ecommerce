@@ -36,7 +36,7 @@ import {
   getActiveTestimonials,
   getPublishedProducts,
 } from "@/services/public-data";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, getProductPriceRange } from "@/lib/utils/format";
 import type { PageSection, WebsiteSettingsDTO } from "@/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -467,16 +467,28 @@ export async function SectionRenderer({
                             <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-neutral-600">
                               {prod.shortDescription}
                             </p>
-                            <div className="mt-4 flex items-baseline gap-2">
-                              <span className="text-lg font-bold text-neutral-950">
-                                {formatCurrency(prod.price, prod.currency)}
-                              </span>
-                              {prod.compareAtPrice ? (
-                                <span className="text-xs text-neutral-400 line-through">
-                                  {formatCurrency(prod.compareAtPrice, prod.currency)}
-                                </span>
-                              ) : null}
+                            <div className="mt-4 flex flex-wrap items-baseline gap-2">
+                              {(() => {
+                                const pi = getProductPriceRange(prod);
+                                return (
+                                  <>
+                                    <span className="text-lg font-bold text-neutral-950">
+                                      {pi.display}
+                                    </span>
+                                    {!pi.hasRange && pi.compareAt ? (
+                                      <span className="text-xs text-neutral-400 line-through">
+                                        {formatCurrency(pi.compareAt, prod.currency)}
+                                      </span>
+                                    ) : null}
+                                  </>
+                                );
+                              })()}
                             </div>
+                            {prod.variants && prod.variants.length > 0 && (
+                              <p className="mt-1 text-[11px] font-medium text-[var(--brand-primary)]">
+                                {prod.variants.length} size options
+                              </p>
+                            )}
                           </div>
                         </Link>
                       </FadeIn>

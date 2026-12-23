@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, CheckCircle2, Package } from "lucide-react";
+import { ArrowLeft, Package } from "lucide-react";
 import { SafeImage } from "@/components/website/SafeImage";
 import { SafeHtml } from "@/components/common/SafeHtml";
 import { JsonLd } from "@/components/common/JsonLd";
 import { Breadcrumbs } from "@/components/website/Breadcrumbs";
 import { EnquiryForm } from "@/components/website/EnquiryForm";
-import { WhatsAppButton } from "@/components/website/WhatsAppButton";
-import { Badge } from "@/components/ui/Badge";
+import { ProductPurchasePanel } from "@/components/website/ProductPurchasePanel";
 import { getWebsiteSettings } from "@/services/settings";
 import { getPublishedProductBySlug } from "@/services/public-data";
-import { formatCurrency } from "@/lib/utils/format";
+import { getProductPriceRange } from "@/lib/utils/format";
 import { buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/utils/seo";
-import { buildProductWhatsAppUrl } from "@/lib/utils/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -48,12 +46,14 @@ export default async function ProductDetailPage({
   ]);
   if (!product) notFound();
 
-  const whatsappUrl = buildProductWhatsAppUrl(
-    settings.whatsapp,
-    settings.siteName,
-    product
-  );
-  const productUrl = `${getSiteUrl()}/products/${product.slug}`;
+  const siteUrl = getSiteUrl();
+  const productUrl = `${siteUrl}/products/${product.slug}`;
+  const priceInfo = getProductPriceRange(product);
+  const hasVariants = Boolean(product.variants && product.variants.length > 0);
+  const totalVariantStock = hasVariants
+    ? (product.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0)
+    : product.stock;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -64,18 +64,32 @@ export default async function ProductDetailPage({
     brand: { "@type": "Brand", name: settings.siteName },
     ...(product.category?.name ? { category: product.category.name } : {}),
     image: product.images?.map((i) => toAbsoluteUrl(i.url)) || [],
-    offers: {
-      "@type": "Offer",
-      url: productUrl,
-      price: product.price,
-      priceCurrency: product.currency || "INR",
-      itemCondition: "https://schema.org/NewCondition",
-      availability:
-        product.stock > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: settings.siteName },
-    },
+    offers:
+      hasVariants && priceInfo.hasRange
+        ? {
+            "@type": "AggregateOffer",
+            url: productUrl,
+            lowPrice: priceInfo.minPrice,
+            highPrice: priceInfo.maxPrice,
+            offerCount: product.variants?.length || 1,
+            priceCurrency: product.currency || "INR",
+            availability:
+              totalVariantStock > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+          }
+        : {
+            "@type": "Offer",
+            url: productUrl,
+            price: priceInfo.minPrice,
+            priceCurrency: product.currency || "INR",
+            itemCondition: "https://schema.org/NewCondition",
+            availability:
+              totalVariantStock > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+            seller: { "@type": "Organization", name: settings.siteName },
+          },
   };
 
   return (
@@ -140,73 +154,13 @@ export default async function ProductDetailPage({
           )}
         </div>
 
-        {/* Info */}
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2">
-            {product.category?.name && (
-              <Badge variant="default">{product.category.name}</Badge>
-            )}
-            <Badge variant={product.stock > 0 ? "success" : "warning"}>
-              {product.stock > 0 ? `In Stock (${product.stock})` : "Out of Stock"}
-            </Badge>
-          </div>
-          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
-            {product.name}
-          </h1>
-          <div className="flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-neutral-950">
-              {formatCurrency(product.price, product.currency)}
-            </span>
-            {product.compareAtPrice ? (
-              <span className="text-lg text-neutral-400 line-through">
-                {formatCurrency(product.compareAtPrice, product.currency)}
-              </span>
-            ) : null}
-          </div>
-          {product.shortDescription && (
-            <p className="text-base leading-relaxed text-neutral-600">
-              {product.shortDescription}
-            </p>
-          )}
-          {product.sku && (
-            <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-              SKU: {product.sku}
-            </p>
-          )}
-
-          {product.specifications?.length > 0 && (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
-              <h2 className="mb-3 text-sm font-semibold text-neutral-900">
-                Specifications
-              </h2>
-              <dl className="divide-y divide-neutral-100 text-sm">
-                {product.specifications.map((sp, i) => (
-                  <div key={i} className="flex justify-between gap-4 py-2.5">
-                    <dt className="text-neutral-500">{sp.label}</dt>
-                    <dd className="font-medium text-neutral-900 text-right">
-                      {sp.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
-
-          <div className="space-y-3 pt-1">
-            {whatsappUrl && (
-              <WhatsAppButton
-                href={whatsappUrl}
-                label={settings.whatsapp?.buttonLabel || "Inquire on WhatsApp"}
-                size="lg"
-                className="w-full sm:w-auto"
-              />
-            )}
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)]/60 p-5 flex items-center gap-3 text-sm text-neutral-700">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--brand-primary)]" />
-              <span>Have a question about bulk pricing or custom specifications? Message us on WhatsApp or enquire below.</span>
-            </div>
-          </div>
-        </div>
+        {/* Info & Dynamic Size-Wise Pricing */}
+        <ProductPurchasePanel
+          product={product}
+          whatsapp={settings.whatsapp}
+          siteName={settings.siteName}
+          siteUrl={siteUrl}
+        />
       </div>
 
       {/* Full Description */}

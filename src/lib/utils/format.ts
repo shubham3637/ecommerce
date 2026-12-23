@@ -61,3 +61,40 @@ export function formatFileSize(bytes: number): string {
   }
   return `${value.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
 }
+
+export function getProductPriceRange(product: {
+  price: number;
+  compareAtPrice?: number | null;
+  currency?: string;
+  variants?: { price: number; compareAtPrice?: number | null }[];
+}): {
+  display: string;
+  minPrice: number;
+  maxPrice: number;
+  hasRange: boolean;
+  compareAt: number | null;
+} {
+  const valid = (product.variants || []).filter(
+    (v) => typeof v.price === "number" && Number.isFinite(v.price)
+  );
+  if (valid.length === 0) {
+    return {
+      display: formatCurrency(product.price, product.currency),
+      minPrice: product.price,
+      maxPrice: product.price,
+      hasRange: false,
+      compareAt: product.compareAtPrice ?? null,
+    };
+  }
+  const prices = valid.map((v) => v.price);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+  const hasRange = minPrice !== maxPrice;
+  const display = hasRange
+    ? `${formatCurrency(minPrice, product.currency)} – ${formatCurrency(maxPrice, product.currency)}`
+    : formatCurrency(minPrice, product.currency);
+  const firstCompare =
+    !hasRange && valid[0]?.compareAtPrice ? valid[0].compareAtPrice : null;
+
+  return { display, minPrice, maxPrice, hasRange, compareAt: firstCompare };
+}

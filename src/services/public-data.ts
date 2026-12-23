@@ -32,6 +32,14 @@ export interface PublicCategory {
   image: string;
 }
 
+export interface PublicProductVariant {
+  label: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  sku: string;
+}
+
 export interface PublicProduct {
   _id: string;
   name: string;
@@ -46,6 +54,7 @@ export interface PublicProduct {
   category: { _id: string; name: string; slug: string } | null;
   images: { url: string; alt: string }[];
   specifications: { label: string; value: string }[];
+  variants?: PublicProductVariant[];
   featured: boolean;
   whatsappMessage?: string;
   seo: SeoMeta;

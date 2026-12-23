@@ -357,7 +357,7 @@ export function SettingsManager() {
                 },
               })
             }
-            hint="Placeholders: {{siteName}}, {{productName}}, {{price}}, {{sku}}, {{productUrl}}"
+            hint="Placeholders: {{siteName}}, {{productName}} (auto-includes selected size), {{size}}, {{price}}, {{sku}}, {{productUrl}}"
           />
         </CardContent>
       </Card>

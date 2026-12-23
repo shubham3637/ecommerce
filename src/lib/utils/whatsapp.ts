@@ -52,7 +52,13 @@ export function buildProductWhatsAppUrl(
     price: number;
     currency?: string;
     whatsappMessage?: string;
-  }
+    selectedVariant?: {
+      label: string;
+      price: number;
+      sku?: string;
+    } | null;
+  },
+  siteOrigin?: string
 ): string | null {
   if (!wa?.enabled) return null;
   const template =
@@ -60,12 +66,24 @@ export function buildProductWhatsAppUrl(
     wa.productMessageTemplate?.trim() ||
     DEFAULT_WHATSAPP_PRODUCT_TEMPLATE;
 
+  const variant = product.selectedVariant;
+  const effectivePrice = variant ? variant.price : product.price;
+  const effectiveSku = (variant?.sku || product.sku || "N/A").trim();
+  const effectiveName = variant
+    ? `${product.name} (${variant.label})`
+    : product.name;
+  const productUrl = siteOrigin
+    ? `${siteOrigin.replace(/\/+$/, "")}/products/${product.slug}`
+    : toAbsoluteUrl(`/products/${product.slug}`);
+
   const message = interpolateWhatsAppTemplate(template, {
     siteName,
-    productName: product.name,
-    price: formatCurrency(product.price, product.currency),
-    sku: product.sku || "N/A",
-    productUrl: toAbsoluteUrl(`/products/${product.slug}`),
+    productName: effectiveName,
+    size: variant?.label || "",
+    variant: variant?.label || "",
+    price: formatCurrency(effectivePrice, product.currency),
+    sku: effectiveSku,
+    productUrl,
   });
 
   return buildWhatsAppUrl(wa.phoneNumber, message);

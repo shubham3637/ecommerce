@@ -14,7 +14,7 @@ import {
   getActiveCategories,
   getPublishedProducts,
 } from "@/services/public-data";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, getProductPriceRange } from "@/lib/utils/format";
 import { buildPageMetadata, getSiteUrl } from "@/lib/utils/seo";
 import { buildProductWhatsAppUrl } from "@/lib/utils/whatsapp";
 
@@ -132,10 +132,21 @@ export default async function ProductsPage({
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((prod, i) => {
+              const priceInfo = getProductPriceRange(prod);
+              const firstVariant = prod.variants?.[0] || null;
               const waUrl = buildProductWhatsAppUrl(
                 settings.whatsapp,
                 settings.siteName,
-                prod
+                {
+                  ...prod,
+                  selectedVariant: firstVariant
+                    ? {
+                        label: firstVariant.label,
+                        price: firstVariant.price,
+                        sku: firstVariant.sku,
+                      }
+                    : null,
+                }
               );
               return (
               <FadeIn key={prod._id} delay={Math.min(i * 0.03, 0.25)}>
@@ -170,18 +181,23 @@ export default async function ProductsPage({
                         {prod.shortDescription}
                       </p>
                       <div className="mt-4 flex items-center justify-between pt-3 border-t border-neutral-100">
-                        <div className="flex items-baseline gap-2">
+                        <div className="flex flex-wrap items-baseline gap-2">
                           <span className="text-lg font-bold text-neutral-950">
-                            {formatCurrency(prod.price, prod.currency)}
+                            {priceInfo.display}
                           </span>
-                          {prod.compareAtPrice ? (
+                          {!priceInfo.hasRange && priceInfo.compareAt ? (
                             <span className="text-xs text-neutral-400 line-through">
-                              {formatCurrency(prod.compareAtPrice, prod.currency)}
+                              {formatCurrency(priceInfo.compareAt, prod.currency)}
                             </span>
                           ) : null}
                         </div>
-                        <ArrowRight className="h-4 w-4 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" />
+                        <ArrowRight className="h-4 w-4 shrink-0 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" />
                       </div>
+                      {prod.variants && prod.variants.length > 0 && (
+                        <p className="mt-1 text-[11px] font-medium text-[var(--brand-primary)]">
+                          {prod.variants.length} size options available
+                        </p>
+                      )}
                     </Link>
                     {waUrl && (
                       <WhatsAppButton

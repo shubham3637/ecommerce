@@ -21,7 +21,7 @@ import { TableSkeleton } from "@/components/common/LoadingSkeleton";
 import { SafeImage } from "@/components/website/SafeImage";
 import { apiFetch } from "@/hooks/useAdminApi";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, getProductPriceRange } from "@/lib/utils/format";
 import { slugify } from "@/lib/utils/slug";
 import { DEFAULT_CURRENCY } from "@/constants";
 import type { PaginationMeta, PublishStatus, SeoMeta } from "@/types";
@@ -29,6 +29,14 @@ import type { PaginationMeta, PublishStatus, SeoMeta } from "@/types";
 interface CategoryOption {
   _id: string;
   name: string;
+}
+
+interface VariantFormRow {
+  label: string;
+  price: number | string;
+  compareAtPrice: number | string;
+  stock: number | string;
+  sku: string;
 }
 
 interface ProductRow {
@@ -45,6 +53,13 @@ interface ProductRow {
   category: CategoryOption | null;
   images: { url: string; alt: string }[];
   specifications: { label: string; value: string }[];
+  variants?: {
+    label: string;
+    price: number;
+    compareAtPrice: number | null;
+    stock: number;
+    sku: string;
+  }[];
   featured: boolean;
   whatsappMessage?: string;
   status: PublishStatus;
@@ -64,6 +79,7 @@ const emptyForm = {
   category: "",
   images: [] as { url: string; alt: string }[],
   specifications: [] as { label: string; value: string }[],
+  variants: [] as VariantFormRow[],
   featured: false,
   whatsappMessage: "",
   status: "draft" as PublishStatus,
@@ -136,6 +152,13 @@ export function ProductsManager() {
       category: row.category?._id || "",
       images: row.images || [],
       specifications: row.specifications || [],
+      variants: (row.variants || []).map((v) => ({
+        label: v.label,
+        price: v.price,
+        compareAtPrice: v.compareAtPrice ?? "",
+        stock: v.stock ?? 0,
+        sku: v.sku || "",
+      })),
       featured: row.featured,
       whatsappMessage: row.whatsappMessage || "",
       status: row.status,
@@ -150,10 +173,31 @@ export function ProductsManager() {
       return;
     }
     setSaving(true);
+    const cleanedVariants = form.variants
+      .filter((v) => v.label.trim())
+      .map((v) => ({
+        label: v.label.trim(),
+        price: Number(v.price) || 0,
+        compareAtPrice:
+          v.compareAtPrice === "" || v.compareAtPrice === null
+            ? null
+            : Number(v.compareAtPrice),
+        stock: Number(v.stock) || 0,
+        sku: (v.sku || "").trim(),
+      }));
+
+    // Auto-sync base price to lowest variant price if variants exist and base price is 0
+    const basePrice =
+      Number(form.price) > 0
+        ? Number(form.price)
+        : cleanedVariants.length > 0
+          ? Math.min(...cleanedVariants.map((v) => v.price))
+          : 0;
+
     const payload = {
       ...form,
       slug: slugify(form.slug || form.name),
-      price: Number(form.price) || 0,
+      price: basePrice,
       compareAtPrice:
         form.compareAtPrice === "" || form.compareAtPrice === null
           ? null
@@ -164,6 +208,7 @@ export function ProductsManager() {
       specifications: form.specifications.filter(
         (s) => s.label.trim() && s.value.trim()
       ),
+      variants: cleanedVariants,
     };
     const res = await apiFetch(
       editing ? `/api/products/${editing._id}` : "/api/products",
@@ -306,12 +351,24 @@ export function ProductsManager() {
                         {row.category?.name || "—"}
                       </td>
                       <td className="px-5 py-3.5 font-medium text-neutral-900">
-                        {formatCurrency(row.price, row.currency)}
-                        {row.compareAtPrice ? (
-                          <span className="ml-1.5 text-xs font-normal text-neutral-400 line-through">
-                            {formatCurrency(row.compareAtPrice, row.currency)}
-                          </span>
-                        ) : null}
+                        {(() => {
+                          const pi = getProductPriceRange(row);
+                          return (
+                            <div>
+                              <span>{pi.display}</span>
+                              {!pi.hasRange && row.compareAtPrice ? (
+                                <span className="ml-1.5 text-xs font-normal text-neutral-400 line-through">
+                                  {formatCurrency(row.compareAtPrice, row.currency)}
+                                </span>
+                              ) : null}
+                              {row.variants && row.variants.length > 0 && (
+                                <p className="text-[11px] font-medium text-[var(--brand-primary)]">
+                                  {row.variants.length} size{row.variants.length === 1 ? "" : "s"}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-5 py-3.5 text-neutral-600">{row.stock}</td>
                       <td className="px-5 py-3.5">
@@ -550,6 +607,128 @@ export function ProductsManager() {
                   </div>
                 </div>
               ))
+            )}
+          </div>
+
+          {/* Size / Variant Pricing (Optional) */}
+          <div className="space-y-3 rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/[0.03] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-neutral-900">
+                  Size-Wise / Variant Pricing (Optional)
+                </h4>
+                <p className="text-xs text-neutral-500">
+                  Example: Size 0 → ₹149, Size 1 → ₹199, Size 2 → ₹249 (or 18×18 in → ₹1,299). Buyers switch sizes live on the product page!
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    variants: [
+                      ...form.variants,
+                      {
+                        label: "",
+                        price: "",
+                        compareAtPrice: "",
+                        stock: 10,
+                        sku: "",
+                      },
+                    ],
+                  })
+                }
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Size
+              </Button>
+            </div>
+            {form.variants.length === 0 ? (
+              <p className="text-xs text-neutral-500">
+                No size variants added. Product will use the single base price above.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {form.variants.map((v, i) => (
+                  <div
+                    key={i}
+                    className="grid grid-cols-2 gap-2 rounded-lg border border-neutral-200 bg-white p-3 sm:grid-cols-[1.2fr_0.9fr_0.9fr_0.7fr_0.9fr_auto] sm:items-end"
+                  >
+                    <Input
+                      label={i === 0 ? "Size / Label *" : undefined}
+                      placeholder="e.g., Size 1"
+                      value={v.label}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        next[i] = { ...next[i], label: e.target.value };
+                        setForm({ ...form, variants: next });
+                      }}
+                    />
+                    <Input
+                      label={i === 0 ? "Price (₹) *" : undefined}
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="199"
+                      value={v.price}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        next[i] = { ...next[i], price: e.target.value };
+                        setForm({ ...form, variants: next });
+                      }}
+                    />
+                    <Input
+                      label={i === 0 ? "MRP (opt.)" : undefined}
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      placeholder="299"
+                      value={v.compareAtPrice}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        next[i] = { ...next[i], compareAtPrice: e.target.value };
+                        setForm({ ...form, variants: next });
+                      }}
+                    />
+                    <Input
+                      label={i === 0 ? "Stock" : undefined}
+                      type="number"
+                      min={0}
+                      placeholder="10"
+                      value={v.stock}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        next[i] = { ...next[i], stock: e.target.value };
+                        setForm({ ...form, variants: next });
+                      }}
+                    />
+                    <Input
+                      label={i === 0 ? "SKU (opt.)" : undefined}
+                      placeholder="LG-S1"
+                      value={v.sku}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        next[i] = { ...next[i], sku: e.target.value };
+                        setForm({ ...form, variants: next });
+                      }}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-red-500"
+                      aria-label="Remove size"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          variants: form.variants.filter((_, idx) => idx !== i),
+                        })
+                      }
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

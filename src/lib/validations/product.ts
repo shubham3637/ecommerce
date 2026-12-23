@@ -43,6 +43,19 @@ export const productSchema = z.object({
     .max(20)
     .optional()
     .default([]),
+  variants: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1, "Size/variant label is required").max(80),
+        price: z.number().min(0, "Price cannot be negative"),
+        compareAtPrice: z.number().min(0).nullable().optional().default(null),
+        stock: z.number().int().min(0).optional().default(0),
+        sku: z.string().trim().max(64).optional().default(""),
+      })
+    )
+    .max(30)
+    .optional()
+    .default([]),
   featured: z.boolean().default(false),
   whatsappMessage: z.string().trim().max(1000).optional().default(""),
   status: z.enum(["draft", "published"]).default("draft"),

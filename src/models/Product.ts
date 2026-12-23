@@ -11,6 +11,14 @@ export interface IProductSpec {
   value: string;
 }
 
+export interface IProductVariant {
+  label: string;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  sku: string;
+}
+
 export interface IProduct extends Document {
   name: string;
   slug: string;
@@ -24,6 +32,7 @@ export interface IProduct extends Document {
   category?: Types.ObjectId | null;
   images: IProductImage[];
   specifications: IProductSpec[];
+  variants: IProductVariant[];
   featured: boolean;
   whatsappMessage: string;
   status: PublishStatus;
@@ -70,6 +79,19 @@ const ProductSchema = new Schema<IProduct>(
         {
           label: { type: String, required: true },
           value: { type: String, required: true },
+          _id: false,
+        },
+      ],
+      default: [],
+    },
+    variants: {
+      type: [
+        {
+          label: { type: String, required: true, trim: true, maxlength: 80 },
+          price: { type: Number, required: true, min: 0 },
+          compareAtPrice: { type: Number, default: null, min: 0 },
+          stock: { type: Number, default: 0, min: 0 },
+          sku: { type: String, default: "", trim: true, maxlength: 64 },
           _id: false,
         },
       ],
