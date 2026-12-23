@@ -48,8 +48,12 @@ export function ProductPurchasePanel({
   const displayCompareAt = activeVariant
     ? activeVariant.compareAtPrice
     : product.compareAtPrice;
-  const displayStock = activeVariant ? activeVariant.stock : product.stock;
   const displaySku = (activeVariant?.sku || product.sku || "").trim();
+  const formattedVariantLabel = activeVariant
+    ? /^\d+$/.test(activeVariant.label.trim())
+      ? `Size ${activeVariant.label.trim()}`
+      : activeVariant.label.trim()
+    : "";
 
   const discountPercent =
     displayCompareAt && displayCompareAt > displayPrice
@@ -83,9 +87,6 @@ export function ProductPurchasePanel({
         {product.category?.name && (
           <Badge variant="default">{product.category.name}</Badge>
         )}
-        <Badge variant={displayStock > 0 ? "success" : "warning"}>
-          {displayStock > 0 ? `In Stock (${displayStock})` : "Out of Stock"}
-        </Badge>
         {discountPercent > 0 && (
           <Badge variant="danger">{discountPercent}% OFF</Badge>
         )}
@@ -109,7 +110,7 @@ export function ProductPurchasePanel({
         ) : null}
         {activeVariant && (
           <span className="text-sm font-medium text-neutral-500">
-            for {activeVariant.label}
+            for {formattedVariantLabel}
           </span>
         )}
       </div>
@@ -178,7 +179,7 @@ export function ProductPurchasePanel({
             href={whatsappUrl}
             label={
               activeVariant
-                ? `${whatsapp.buttonLabel || "Inquire on WhatsApp"} (${activeVariant.label})`
+                ? `${whatsapp.buttonLabel || "Inquire on WhatsApp"} (${formattedVariantLabel})`
                 : whatsapp.buttonLabel || "Inquire on WhatsApp"
             }
             size="lg"

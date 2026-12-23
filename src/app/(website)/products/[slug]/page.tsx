@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, Package } from "lucide-react";
-import { SafeImage } from "@/components/website/SafeImage";
+import { ArrowLeft } from "lucide-react";
 import { SafeHtml } from "@/components/common/SafeHtml";
 import { JsonLd } from "@/components/common/JsonLd";
 import { Breadcrumbs } from "@/components/website/Breadcrumbs";
 import { EnquiryForm } from "@/components/website/EnquiryForm";
+import { ProductImageGallery } from "@/components/website/ProductImageGallery";
 import { ProductPurchasePanel } from "@/components/website/ProductPurchasePanel";
 import { getWebsiteSettings } from "@/services/settings";
 import { getPublishedProductBySlug } from "@/services/public-data";
@@ -50,9 +50,6 @@ export default async function ProductDetailPage({
   const productUrl = `${siteUrl}/products/${product.slug}`;
   const priceInfo = getProductPriceRange(product);
   const hasVariants = Boolean(product.variants && product.variants.length > 0);
-  const totalVariantStock = hasVariants
-    ? (product.variants || []).reduce((sum, v) => sum + (v.stock || 0), 0)
-    : product.stock;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -73,10 +70,7 @@ export default async function ProductDetailPage({
             highPrice: priceInfo.maxPrice,
             offerCount: product.variants?.length || 1,
             priceCurrency: product.currency || "INR",
-            availability:
-              totalVariantStock > 0
-                ? "https://schema.org/InStock"
-                : "https://schema.org/OutOfStock",
+            availability: "https://schema.org/InStock",
           }
         : {
             "@type": "Offer",
@@ -84,10 +78,7 @@ export default async function ProductDetailPage({
             price: priceInfo.minPrice,
             priceCurrency: product.currency || "INR",
             itemCondition: "https://schema.org/NewCondition",
-            availability:
-              totalVariantStock > 0
-                ? "https://schema.org/InStock"
-                : "https://schema.org/OutOfStock",
+            availability: "https://schema.org/InStock",
             seller: { "@type": "Organization", name: settings.siteName },
           },
   };
@@ -118,41 +109,11 @@ export default async function ProductDetailPage({
       </Link>
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-        {/* Images */}
-        <div className="space-y-4">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-neutral-100">
-            {product.images?.[0]?.url ? (
-              <SafeImage
-                src={product.images[0].url}
-                alt={product.images[0].alt || product.name}
-                fill
-                priority
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-neutral-400">
-                <Package className="h-12 w-12" />
-              </div>
-            )}
-          </div>
-          {product.images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
-              {product.images.slice(1, 5).map((img, i) => (
-                <div
-                  key={i}
-                  className="relative aspect-square overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-neutral-100"
-                >
-                  <SafeImage
-                    src={img.url}
-                    alt={img.alt || product.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Interactive Image Slider + Fullscreen Lightbox */}
+        <ProductImageGallery
+          images={product.images || []}
+          productName={product.name}
+        />
 
         {/* Info & Dynamic Size-Wise Pricing */}
         <ProductPurchasePanel

@@ -35,7 +35,6 @@ interface VariantFormRow {
   label: string;
   price: number | string;
   compareAtPrice: number | string;
-  stock: number | string;
   sku: string;
 }
 
@@ -156,7 +155,6 @@ export function ProductsManager() {
         label: v.label,
         price: v.price,
         compareAtPrice: v.compareAtPrice ?? "",
-        stock: v.stock ?? 0,
         sku: v.sku || "",
       })),
       featured: row.featured,
@@ -182,7 +180,7 @@ export function ProductsManager() {
           v.compareAtPrice === "" || v.compareAtPrice === null
             ? null
             : Number(v.compareAtPrice),
-        stock: Number(v.stock) || 0,
+        stock: 0,
         sku: (v.sku || "").trim(),
       }));
 
@@ -202,7 +200,7 @@ export function ProductsManager() {
         form.compareAtPrice === "" || form.compareAtPrice === null
           ? null
           : Number(form.compareAtPrice),
-      stock: Number(form.stock) || 0,
+      stock: 0,
       category: form.category || null,
       images: form.images.filter((i) => i.url.trim()),
       specifications: form.specifications.filter(
@@ -310,7 +308,6 @@ export function ProductsManager() {
                     <th className="px-5 py-3 font-medium">Product</th>
                     <th className="px-5 py-3 font-medium">Category</th>
                     <th className="px-5 py-3 font-medium">Price</th>
-                    <th className="px-5 py-3 font-medium">Stock</th>
                     <th className="px-5 py-3 font-medium">Status</th>
                     <th className="px-5 py-3 font-medium text-right">Actions</th>
                   </tr>
@@ -370,7 +367,6 @@ export function ProductsManager() {
                           );
                         })()}
                       </td>
-                      <td className="px-5 py-3.5 text-neutral-600">{row.stock}</td>
                       <td className="px-5 py-3.5">
                         <StatusBadge status={row.status} />
                       </td>
@@ -456,7 +452,7 @@ export function ProductsManager() {
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Input
               label="Price"
               type="number"
@@ -490,15 +486,6 @@ export function ProductsManager() {
               <option value="EUR">EUR (€)</option>
               <option value="GBP">GBP (£)</option>
             </Select>
-            <Input
-              label="Stock Qty"
-              type="number"
-              min={0}
-              value={form.stock}
-              onChange={(e) =>
-                setForm({ ...form, stock: Number(e.target.value) })
-              }
-            />
             <Select
               label="Status"
               value={form.status}
@@ -633,7 +620,6 @@ export function ProductsManager() {
                         label: "",
                         price: "",
                         compareAtPrice: "",
-                        stock: 10,
                         sku: "",
                       },
                     ],
@@ -652,7 +638,7 @@ export function ProductsManager() {
                 {form.variants.map((v, i) => (
                   <div
                     key={i}
-                    className="grid grid-cols-2 gap-2 rounded-lg border border-neutral-200 bg-white p-3 sm:grid-cols-[1.2fr_0.9fr_0.9fr_0.7fr_0.9fr_auto] sm:items-end"
+                    className="grid grid-cols-2 gap-2 rounded-lg border border-neutral-200 bg-white p-3 sm:grid-cols-[1.3fr_1fr_1fr_1fr_auto] sm:items-end"
                   >
                     <Input
                       label={i === 0 ? "Size / Label *" : undefined}
@@ -687,18 +673,6 @@ export function ProductsManager() {
                       onChange={(e) => {
                         const next = [...form.variants];
                         next[i] = { ...next[i], compareAtPrice: e.target.value };
-                        setForm({ ...form, variants: next });
-                      }}
-                    />
-                    <Input
-                      label={i === 0 ? "Stock" : undefined}
-                      type="number"
-                      min={0}
-                      placeholder="10"
-                      value={v.stock}
-                      onChange={(e) => {
-                        const next = [...form.variants];
-                        next[i] = { ...next[i], stock: e.target.value };
                         setForm({ ...form, variants: next });
                       }}
                     />
