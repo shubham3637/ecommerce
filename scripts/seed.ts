@@ -56,7 +56,8 @@ async function seed() {
     await WebsiteSettings.create({
       key: "default",
       siteName: "Shreejiva",
-      tagline: "Precision CNC Wall Cutting & Designer MDF Panel Art — Crafted in India.",
+      tagline:
+        "Handcrafted Devotional Poshak, CNC Creations & Custom Decor — Made in India.",
       contactEmail: "hello@shreejiva.in",
       contactPhone: "+91 95860 00395",
       address: "Surat, Gujarat, India",
@@ -73,7 +74,7 @@ async function seed() {
       headerCtaText: "Get in Touch",
       headerCtaUrl: "/contact",
       footerDescription:
-        "Handcrafted CNC & laser-cut MDF wall panels, 3D mandala art, carved jali panels, and personalized wooden nameplates — designed and crafted in Surat, Gujarat.",
+        "Handcrafted Laddu Gopal Poshak, precision CNC & laser-cut creations, custom nameplates, and home & mandir essentials — crafted with care in Surat, Gujarat.",
       footerLinks: [
         { label: "Products", href: "/products" },
         { label: "About Us", href: "/about" },
@@ -88,17 +89,17 @@ async function seed() {
         foreground: "#111315",
       },
       seoDefaults: {
-        title: "Shreejiva — CNC Wall Cutting & Designer MDF Panel Art",
+        title: "Shreejiva — Devotional Poshak, CNC Creations & Handcrafted Decor",
         description:
-          "Shop precision CNC wall cutting, 3D MDF panel art, mandala wall decor, carved jali panels, and custom wooden nameplates in India. Order easily on WhatsApp!",
+          "Shop handcrafted Laddu Gopal Poshak (Vagha), precision CNC & laser-cut products, custom nameplates, mandir decor, and unique gifts in India. Order easily on WhatsApp!",
         keywords: [
           "shreejiva",
-          "cnc wall cutting india",
-          "mdf panel art",
-          "laser cut wall art",
-          "3d mandala wall decor",
+          "laddu gopal poshak",
+          "cnc cutting india",
+          "laser cut products",
           "custom wooden nameplate",
-          "cnc jali panel surat",
+          "mandir decor india",
+          "handcrafted gifts surat",
         ],
         robotsIndex: true,
         robotsFollow: true,
@@ -113,7 +114,7 @@ async function seed() {
         phoneNumber: "+91 95860 00395",
         buttonLabel: "Inquire on WhatsApp",
         defaultMessage:
-          "Hello {{siteName}}, I would like to inquire about your CNC wall art & MDF panel designs.",
+          "Hello {{siteName}}, I would like to inquire about your products.",
         productMessageTemplate: [
           "Hello {{siteName}}, I am interested in *{{productName}}* ({{price}}).",
           "SKU: {{sku}}",
@@ -131,14 +132,14 @@ async function seed() {
   if ((await Banner.countDocuments()) === 0) {
     await Banner.insertMany([
       {
-        heading: "Precision CNC Wall Art & Designer MDF Panels",
-        subheading: "Shreejiva · Crafted in India",
+        heading: "Handcrafted Creations & Precision CNC Craft",
+        subheading: "Shreejiva · Made in India",
         description:
-          "Elevate living rooms, bedrooms, and pooja spaces with finely carved MDF wall panels, 3D mandalas, and modern architectural art.",
+          "Explore Laddu Gopal Poshak, precision CNC & laser-cut products, custom nameplates, and timeless essentials for your home and mandir.",
         desktopImage:
           "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1800&q=85",
         mobileImage: "",
-        ctaText: "Explore Collection",
+        ctaText: "Explore Products",
         ctaUrl: "/products",
         secondaryCtaText: "Custom Order",
         secondaryCtaUrl: "/contact",
@@ -146,15 +147,15 @@ async function seed() {
         isActive: true,
       },
       {
-        heading: "Custom Sizes, Jali Panels & Signature Nameplates",
+        heading: "Custom Sizes, Personalized Gifts & Devotional Poshak",
         subheading: "Made to Order",
         description:
-          "Share your wall dimensions or family name on WhatsApp and get a crisp digital design preview before CNC cutting.",
+          "Choose your preferred size or share your custom requirements on WhatsApp for quick pricing, previews, and easy ordering.",
         desktopImage:
           "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1800&q=85",
         mobileImage: "",
-        ctaText: "View Nameplates",
-        ctaUrl: "/products?category=nameplates",
+        ctaText: "Browse Collection",
+        ctaUrl: "/products",
         secondaryCtaText: "About Shreejiva",
         secondaryCtaUrl: "/about",
         displayOrder: 1,
@@ -434,7 +435,8 @@ async function seed() {
     await Page.create({
       title: "Home",
       slug: "home",
-      summary: "Precision CNC wall cutting, 3D MDF panel art, and custom wooden nameplates.",
+      summary:
+        "Handcrafted Laddu Gopal Poshak, custom CNC & laser-cut creations, and thoughtful decor made in India.",
       status: "published",
       isSystem: true,
       showInNav: false,
@@ -446,26 +448,26 @@ async function seed() {
           order: 0,
           enabled: true,
           heading: "Why choose Shreejiva",
-          subheading: "Precision Craftsmanship",
+          subheading: "Crafted with Care",
           data: {
             items: [
               {
                 icon: "Palette",
-                title: "Razor-Sharp CNC Detailing",
+                title: "Fine Handcrafted Quality",
                 description:
-                  "Intricate patterns cut cleanly from high-density MDF and HDHMR with smooth sanded edges.",
+                  "Every piece — from intricate CNC creations to handmade devotional poshak — is finished with careful attention to detail.",
               },
               {
                 icon: "Layers",
-                title: "Made-to-Measure Panels",
+                title: "Made-to-Order & Custom Sizes",
                 description:
-                  "Custom sizes, thickness, and matte deco finishes matched seamlessly to your interior walls.",
+                  "Choose from ready sizes or request custom dimensions, finishes, and designs tailored to your requirement.",
               },
               {
                 icon: "Sparkles",
-                title: "Preview Before Cutting",
+                title: "Easy WhatsApp Ordering",
                 description:
-                  "Share your wall size or name on WhatsApp and approve a digital design preview before we craft it.",
+                  "Get quick answers, pricing, custom previews, and direct order support right on WhatsApp.",
               },
             ],
           },
@@ -475,14 +477,14 @@ async function seed() {
           type: "products",
           order: 1,
           enabled: true,
-          heading: "Signature CNC Wall Art",
-          subheading: "Featured Collection",
+          heading: "Signature Collection",
+          subheading: "Featured Products",
           data: {
             limit: 4,
             featuredOnly: true,
             categorySlug: "",
             showCta: true,
-            ctaText: "View all designs",
+            ctaText: "View all products",
             ctaUrl: "/products",
           },
         },
@@ -491,20 +493,20 @@ async function seed() {
           type: "text_image",
           order: 2,
           enabled: true,
-          heading: "Architectural warmth carved into every wall",
+          heading: "Thoughtful craftsmanship for every home & occasion",
           subheading: "Our Craft",
           data: {
-            body: "Every Shreejiva panel begins with balanced artistic proportion and high-precision CNC cutting. From calm pooja room mandalas and fluted 3D backdrops to personalized entrance nameplates, we transform blank walls into timeless statements.",
+            body: "At Shreejiva, every product is crafted with care — bringing together precision CNC & laser cutting, custom wooden & acrylic creations, and traditional handmade Laddu Gopal Poshak. From everyday home essentials to festive gifting, we focus on clean finish and reliable quality.",
             image:
               "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1200&q=80",
-            imageAlt: "Modern textured MDF feature wall design",
+            imageAlt: "Handcrafted decor and custom creations by Shreejiva",
             imagePosition: "right",
             ctaText: "Read our story",
             ctaUrl: "/about",
             highlights: [
-              "High-density MDF & moisture-resistant HDHMR options",
-              "Custom sizes for living rooms, mandirs & commercial spaces",
-              "Direct WhatsApp design approval & safe pan-India shipping",
+              "Handcrafted devotional poshak in multiple sizes",
+              "Custom CNC & laser-cut products, decor & nameplates",
+              "Direct WhatsApp support & safe pan-India shipping",
             ],
           },
         },
@@ -522,27 +524,28 @@ async function seed() {
           type: "cta",
           order: 4,
           enabled: true,
-          heading: "Planning a custom CNC wall panel or nameplate?",
+          heading: "Looking for a custom order or bulk requirement?",
           subheading:
-            "Send your wall size, design reference, or text directly on WhatsApp for a quick preview and quote.",
+            "Message us on WhatsApp with your size, design reference, or quantity for quick pricing and order details.",
           data: {
             primaryCtaText: "Get a Custom Quote",
             primaryCtaUrl: "/contact",
-            secondaryCtaText: "Browse designs",
+            secondaryCtaText: "Browse products",
             secondaryCtaUrl: "/products",
             variant: "dark",
           },
         },
       ],
       seo: {
-        title: "Shreejiva — CNC Wall Cutting & Designer MDF Panel Art",
+        title: "Shreejiva — Devotional Poshak, CNC Creations & Handcrafted Decor",
         description:
-          "Shop precision CNC wall cutting, 3D MDF panel art, mandala wall decor, carved jali panels, and custom wooden nameplates in India.",
+          "Explore handcrafted Laddu Gopal Poshak, precision CNC & laser-cut creations, custom nameplates, and home & mandir essentials from Shreejiva, Surat.",
         keywords: [
           "shreejiva",
-          "cnc wall art",
-          "mdf wall panels",
-          "laser cut wall decor",
+          "laddu gopal poshak",
+          "cnc products india",
+          "laser cut creations",
+          "handcrafted decor",
         ],
       },
     });
@@ -553,7 +556,8 @@ async function seed() {
     await Page.create({
       title: "About Us",
       slug: "about",
-      summary: "Precision CNC wall cutting and designer MDF panel art crafted in Surat, Gujarat.",
+      summary:
+        "Handcrafted devotional poshak and precision CNC & laser-cut creations from Surat, Gujarat.",
       status: "published",
       isSystem: true,
       showInNav: false,
@@ -564,9 +568,9 @@ async function seed() {
           type: "hero",
           order: 0,
           enabled: true,
-          heading: "Precision CNC wall art crafted for modern Indian spaces",
+          heading: "Handcrafted creations & precision CNC craftsmanship from Surat",
           subheading:
-            "Shreejiva blends fine artistic design with high-precision CNC & laser cutting to create 3D MDF wall panels, mandalas, jali partitions, and personalized entrance nameplates.",
+            "Shreejiva brings together traditional artistry and modern CNC & laser cutting to offer Laddu Gopal Poshak, custom nameplates, mandir & home decor, and made-to-order creations for Indian homes.",
           data: {
             badge: "About Shreejiva",
             primaryCtaText: "Explore Collection",
@@ -575,7 +579,7 @@ async function seed() {
             secondaryCtaUrl: "/contact",
             image:
               "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
-            imageAlt: "Designer wall decor living room by Shreejiva",
+            imageAlt: "Curated creations by Shreejiva",
             alignment: "left",
           },
         },
@@ -589,28 +593,28 @@ async function seed() {
           data: {
             items: [
               {
-                question: "Can I order a custom size or design for my wall?",
+                question: "Can I request a custom size or personalized product?",
                 answer:
-                  "Yes! Click the WhatsApp button on any design or contact us with your wall dimensions and we will share a digital preview before CNC cutting.",
+                  "Yes! Tap the WhatsApp button on any product or contact us with your size, text, or reference image and our team will share options and pricing.",
               },
               {
-                question: "What material thickness and finishes do you offer?",
+                question: "What types of products does Shreejiva offer?",
                 answer:
-                  "We work with 6mm, 8mm, 12mm, and 18mm high-density MDF and HDHMR — available in raw paint-ready, primed, or matte deco painted finishes.",
+                  "We offer handmade Laddu Gopal Poshak (Vagha) in multiple sizes along with precision CNC & laser-cut products, custom wooden/acrylic nameplates, jali decor, mandir essentials, and custom gifts.",
               },
               {
-                question: "Do you deliver CNC panels across India?",
+                question: "Do you deliver across India?",
                 answer:
-                  "Yes, every panel is packed securely with protective corner cushioning and shipped pan-India from Surat, Gujarat.",
+                  "Yes, every order is packed securely with protective cushioning and shipped pan-India from Surat, Gujarat.",
               },
             ],
           },
         },
       ],
       seo: {
-        title: "About Us — Shreejiva CNC Wall Art Studio",
+        title: "About Us — Shreejiva",
         description:
-          "Discover Shreejiva — precision CNC wall cutting, 3D MDF panels, mandala decor, and custom nameplates crafted in Surat, Gujarat.",
+          "Discover Shreejiva — handcrafted Laddu Gopal Poshak, precision CNC & laser-cut creations, custom nameplates, and decor made in Surat, Gujarat.",
       },
     });
   }
