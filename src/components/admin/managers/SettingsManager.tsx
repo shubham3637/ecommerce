@@ -317,7 +317,7 @@ export function SettingsManager() {
                   whatsapp: { ...form.whatsapp, phoneNumber: e.target.value },
                 })
               }
-              placeholder="e.g., 919876543210 or +91 98765 43210"
+              placeholder="e.g., 919586000395 or +91 95860 00395"
               hint="10-digit Indian numbers automatically get country code 91."
             />
             <Input

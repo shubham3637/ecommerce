@@ -58,7 +58,7 @@ async function seed() {
       siteName: "Shreejiva",
       tagline: "Precision CNC Wall Cutting & Designer MDF Panel Art — Crafted in India.",
       contactEmail: "hello@shreejiva.in",
-      contactPhone: "+91 98765 43210",
+      contactPhone: "+91 95860 00395",
       address: "Surat, Gujarat, India",
       businessHours: "Mon – Sat · 10:00 AM – 7:00 PM IST",
       socialLinks: {
@@ -110,7 +110,7 @@ async function seed() {
       },
       whatsapp: {
         enabled: true,
-        phoneNumber: "+91 98765 43210",
+        phoneNumber: "+91 95860 00395",
         buttonLabel: "Inquire on WhatsApp",
         defaultMessage:
           "Hello {{siteName}}, I would like to inquire about your CNC wall art & MDF panel designs.",

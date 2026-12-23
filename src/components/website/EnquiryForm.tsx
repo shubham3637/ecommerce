@@ -105,7 +105,7 @@ export function EnquiryForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input
           label="Phone number"
-          placeholder="+91 98765 43210"
+          placeholder="+91 95860 00395"
           error={errors.phone?.message}
           {...register("phone")}
         />
