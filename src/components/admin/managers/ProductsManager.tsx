@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Package, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
+import { Copy, Package, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -95,6 +95,7 @@ export function ProductsManager() {
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [modalOpen, setModalOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<ProductRow | null>(null);
+  const [copiedFromName, setCopiedFromName] = React.useState<string | null>(null);
   const [form, setForm] = React.useState(emptyForm);
   const [saving, setSaving] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ProductRow | null>(null);
@@ -132,12 +133,51 @@ export function ProductsManager() {
 
   const openCreate = () => {
     setEditing(null);
+    setCopiedFromName(null);
     setForm(emptyForm);
     setModalOpen(true);
   };
 
+  const openDuplicate = (row: ProductRow) => {
+    setEditing(null);
+    setCopiedFromName(row.name);
+    setForm({
+      name: `${row.name} (Copy)`,
+      slug: `${row.slug}-copy`,
+      sku: row.sku ? `${row.sku}-COPY` : "",
+      shortDescription: row.shortDescription || "",
+      description: row.description || "",
+      price: row.price,
+      compareAtPrice: row.compareAtPrice ?? "",
+      currency: row.currency || DEFAULT_CURRENCY,
+      stock: 0,
+      category: row.category?._id || "",
+      images: (row.images || []).map((img) => ({ ...img })),
+      specifications: (row.specifications || []).map((sp) => ({ ...sp })),
+      variants: (row.variants || []).map((v) => ({
+        label: v.label,
+        price: v.price,
+        compareAtPrice: v.compareAtPrice ?? "",
+        sku: v.sku ? `${v.sku}-COPY` : "",
+      })),
+      featured: row.featured,
+      whatsappMessage: row.whatsappMessage || "",
+      status: row.status,
+      seo: {
+        title: "",
+        description: row.seo?.description || "",
+        keywords: [...(row.seo?.keywords || [])],
+        ogImage: "",
+        canonicalUrl: "",
+      },
+    });
+    setModalOpen(true);
+    toast.info("Product copied — update name & images, then click Create Product.");
+  };
+
   const openEdit = (row: ProductRow) => {
     setEditing(row);
+    setCopiedFromName(null);
     setForm({
       name: row.name,
       slug: row.slug,
@@ -220,8 +260,15 @@ export function ProductsManager() {
       toast.error(res.error || "Failed to save product");
       return;
     }
-    toast.success(editing ? "Product updated" : "Product created");
+    toast.success(
+      editing
+        ? "Product updated"
+        : copiedFromName
+          ? "Product duplicated successfully"
+          : "Product created"
+    );
     setModalOpen(false);
+    setCopiedFromName(null);
     load();
   };
 
@@ -374,7 +421,18 @@ export function ProductsManager() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
+                            onClick={() => openDuplicate(row)}
+                            title="Copy / Duplicate product"
+                            aria-label={`Copy ${row.name}`}
+                            className="rounded-lg p-1.5 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10 cursor-pointer"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEdit(row)}
+                            title="Edit product"
+                            aria-label={`Edit ${row.name}`}
                             className="rounded-lg p-1.5 text-neutral-600 hover:bg-neutral-100 cursor-pointer"
                           >
                             <Pencil className="h-4 w-4" />
@@ -382,6 +440,8 @@ export function ProductsManager() {
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(row)}
+                            title="Delete product"
+                            aria-label={`Delete ${row.name}`}
                             className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -400,12 +460,27 @@ export function ProductsManager() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editing ? "Edit Product" : "Add Product"}
+        onClose={() => {
+          setModalOpen(false);
+          setCopiedFromName(null);
+        }}
+        title={
+          editing
+            ? "Edit Product"
+            : copiedFromName
+              ? "Duplicate Product"
+              : "Add Product"
+        }
         size="xl"
         footer={
           <>
-            <Button variant="outline" onClick={() => setModalOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setModalOpen(false);
+                setCopiedFromName(null);
+              }}
+            >
               Cancel
             </Button>
             <Button loading={saving} onClick={save}>
@@ -415,6 +490,16 @@ export function ProductsManager() {
         }
       >
         <div className="space-y-5">
+          {copiedFromName && !editing && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/[0.06] px-4 py-3 text-xs text-neutral-700">
+              <Copy className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+              <p>
+                Copied from <span className="font-semibold text-neutral-900">{copiedFromName}</span>.
+                Change the <span className="font-medium">name, slug, SKU, or images</span> you want to update, then click{" "}
+                <span className="font-semibold text-neutral-900">Create Product</span>.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Product Name"
