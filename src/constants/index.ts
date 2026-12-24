@@ -84,7 +84,11 @@ export const SECTION_TYPE_META: Record<
   },
   what_we_do: {
     label: "What We Do (Detailed Guide)",
-    description: "In-depth easy-language overview of work, categories, and process.",
+    description: "In-depth easy-language overview of work and categories.",
+  },
+  process: {
+    label: "How Ordering Works (Steps)",
+    description: "Step-by-step process cards, audience tags, and WhatsApp CTA.",
   },
   testimonials: {
     label: "Customer Reviews",

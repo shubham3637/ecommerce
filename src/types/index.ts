@@ -17,6 +17,7 @@ export type SectionType =
   | "products"
   | "pricing"
   | "what_we_do"
+  | "process"
   | "testimonials"
   | "faq"
   | "cta"
@@ -206,6 +207,21 @@ export interface WhatWeDoSectionData extends PageSectionBase {
   };
 }
 
+export interface ProcessSectionData extends PageSectionBase {
+  type: "process";
+  data: {
+    steps: WhatWeDoStep[];
+    audienceTitle?: string;
+    audiences?: string[];
+    noteHeading?: string;
+    noteBody?: string;
+    ctaText?: string;
+    ctaUrl?: string;
+    showWhatsAppButton?: boolean;
+    whatsappButtonLabel?: string;
+  };
+}
+
 export interface TestimonialsSectionData extends PageSectionBase {
   type: "testimonials";
   data: {
@@ -250,6 +266,7 @@ export type PageSection =
   | ProductsSectionData
   | PricingSectionData
   | WhatWeDoSectionData
+  | ProcessSectionData
   | TestimonialsSectionData
   | FaqSectionData
   | CtaSectionData

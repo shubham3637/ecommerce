@@ -627,8 +627,16 @@ async function seed() {
                 ctaUrl: "/contact",
               },
             ],
-            processTitle: "How Ordering Works — Simple & Clear",
-            processSubtitle: "Four easy steps from your idea to safe doorstep delivery.",
+          },
+        },
+        {
+          id: "home-how-it-works",
+          type: "process",
+          order: 4,
+          enabled: true,
+          heading: "How Ordering Works — Simple & Clear",
+          subheading: "Four easy steps from your idea to safe doorstep delivery.",
+          data: {
             steps: [
               {
                 title: "Choose or Share",
@@ -674,7 +682,7 @@ async function seed() {
         {
           id: "home-story",
           type: "text_image",
-          order: 4,
+          order: 5,
           enabled: true,
           heading: "Thoughtful craftsmanship for every home & occasion",
           subheading: "Our Craft",
@@ -696,7 +704,7 @@ async function seed() {
         {
           id: "home-testimonials",
           type: "testimonials",
-          order: 5,
+          order: 6,
           enabled: true,
           heading: "What our customers say",
           subheading: "Customer Reviews",
@@ -705,7 +713,7 @@ async function seed() {
         {
           id: "home-cta",
           type: "cta",
-          order: 6,
+          order: 7,
           enabled: true,
           heading: "Looking for a custom order or bulk requirement?",
           subheading:

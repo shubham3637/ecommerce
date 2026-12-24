@@ -739,6 +739,141 @@ export async function SectionRenderer({
             );
           }
 
+          case "process": {
+            const d = section.data;
+            const waUrl =
+              d.showWhatsAppButton !== false
+                ? buildGeneralWhatsAppUrl(settings.whatsapp, settings.siteName)
+                : null;
+            return (
+              <section
+                key={section.id}
+                className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--surface-muted)]/60 py-20 sm:py-24"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  {(section.heading || section.subheading) && (
+                    <FadeIn className="mx-auto max-w-2xl text-center">
+                      {section.heading && (
+                        <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+                          {section.heading}
+                        </h2>
+                      )}
+                      {section.subheading && (
+                        <p className="mt-3 text-base text-neutral-600 sm:text-lg">
+                          {section.subheading}
+                        </p>
+                      )}
+                    </FadeIn>
+                  )}
+
+                  {d.steps && d.steps.length > 0 && (
+                    <div
+                      className={cn(
+                        "mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2",
+                        d.steps.length >= 4
+                          ? "lg:grid-cols-4"
+                          : d.steps.length === 3
+                            ? "lg:grid-cols-3"
+                            : "lg:grid-cols-2"
+                      )}
+                    >
+                      {d.steps.map((step, sIdx) => (
+                        <FadeIn key={`${step.title}-${sIdx}`} delay={sIdx * 0.06}>
+                          <div className="relative flex h-full flex-col rounded-2xl border border-[var(--border-subtle)] bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                            <div className="flex items-center justify-between">
+                              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-sm font-bold text-white">
+                                {sIdx + 1}
+                              </span>
+                              {sIdx < d.steps.length - 1 && (
+                                <ArrowRight className="hidden h-4 w-4 text-neutral-300 lg:block" />
+                              )}
+                            </div>
+                            <h3 className="mt-4 text-base font-bold text-neutral-950 sm:text-lg">
+                              {step.title}
+                            </h3>
+                            {step.description && (
+                              <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+                                {step.description}
+                              </p>
+                            )}
+                          </div>
+                        </FadeIn>
+                      ))}
+                    </div>
+                  )}
+
+                  {(d.audiences?.length ||
+                    d.noteHeading ||
+                    d.noteBody ||
+                    waUrl ||
+                    (d.ctaText && d.ctaUrl)) && (
+                    <FadeIn className="mt-8">
+                      <div className="rounded-3xl border border-[var(--border-subtle)] bg-white p-6 shadow-xs sm:p-8">
+                        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                          <div className="space-y-4 lg:max-w-2xl">
+                            {d.audiences && d.audiences.length > 0 && (
+                              <div>
+                                {d.audienceTitle && (
+                                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--brand-primary)]">
+                                    {d.audienceTitle}
+                                  </p>
+                                )}
+                                <div className="flex flex-wrap gap-2">
+                                  {d.audiences.map((aud, aIdx) => (
+                                    <span
+                                      key={aIdx}
+                                      className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--site-bg)] px-3.5 py-1.5 text-xs font-semibold text-neutral-800"
+                                    >
+                                      {aud}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {(d.noteHeading || d.noteBody) && (
+                              <div className="pt-1">
+                                {d.noteHeading && (
+                                  <h4 className="text-base font-bold text-neutral-950">
+                                    {d.noteHeading}
+                                  </h4>
+                                )}
+                                {d.noteBody && (
+                                  <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+                                    {d.noteBody}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 shrink-0">
+                            {waUrl && (
+                              <WhatsAppButton
+                                href={waUrl}
+                                label={d.whatsappButtonLabel || "Ask Us on WhatsApp"}
+                                size="lg"
+                              />
+                            )}
+                            {d.ctaText && d.ctaUrl && (
+                              <Link
+                                href={d.ctaUrl}
+                                className="inline-flex h-12 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-50"
+                              >
+                                {d.ctaText}
+                                <ArrowRight className="h-4 w-4" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </FadeIn>
+                  )}
+                </div>
+              </section>
+            );
+          }
+
           case "testimonials": {
             const testimonials = await getActiveTestimonials({
               limit: section.data.limit ?? 6,

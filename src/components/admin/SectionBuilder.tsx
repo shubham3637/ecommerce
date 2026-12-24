@@ -216,6 +216,47 @@ function createDefaultSection(type: SectionType, order: number): PageSection {
           whatsappButtonLabel: "Ask Us on WhatsApp",
         },
       };
+    case "process":
+      return {
+        ...base,
+        type: "process",
+        heading: "How Ordering Works — Simple & Clear",
+        subheading: "Four easy steps from your idea to safe doorstep delivery.",
+        data: {
+          steps: [
+            {
+              title: "Choose or Share",
+              description: "Pick a product or message your size & idea on WhatsApp.",
+            },
+            {
+              title: "Confirm Price & Preview",
+              description: "Get exact pricing and confirm the design before work begins.",
+            },
+            {
+              title: "Crafted with Care",
+              description: "Cut or hand-finished, quality-checked, and colored if requested.",
+            },
+            {
+              title: "Packed & Delivered",
+              description: "Packed securely and delivered safely across India.",
+            },
+          ],
+          audienceTitle: "Who We Work For",
+          audiences: [
+            "Homeowners",
+            "Interior Designers",
+            "Architects",
+            "Temples & Mandirs",
+          ],
+          noteHeading: "Not sure what size, thickness, or design to pick?",
+          noteBody:
+            "Message us on WhatsApp in Gujarati, Hindi, or English — we will guide you simply.",
+          ctaText: "Browse All Products",
+          ctaUrl: "/products",
+          showWhatsAppButton: true,
+          whatsappButtonLabel: "Ask Us on WhatsApp",
+        },
+      };
     case "testimonials":
       return {
         ...base,
@@ -1492,6 +1533,183 @@ export function SectionBuilder({ sections, onChange }: SectionBuilderProps) {
                         </div>
 
                         {/* Audiences + Closing Note + CTAs */}
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <Input
+                            label="Audience Heading"
+                            value={section.data.audienceTitle || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, audienceTitle: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Audience Tags (comma-separated)"
+                            value={(section.data.audiences || []).join(", ")}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  audiences: e.target.value
+                                    .split(",")
+                                    .map((x) => x.trim())
+                                    .filter(Boolean),
+                                },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Bottom Note Heading"
+                            value={section.data.noteHeading || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, noteHeading: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Bottom Note Text"
+                            value={section.data.noteBody || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, noteBody: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Secondary Button Text"
+                            value={section.data.ctaText || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, ctaText: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Secondary Button URL"
+                            value={section.data.ctaUrl || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, ctaUrl: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="WhatsApp Button Text"
+                            value={section.data.whatsappButtonLabel || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  whatsappButtonLabel: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                          <div className="flex items-end pb-1">
+                            <Switch
+                              label="Show WhatsApp Button"
+                              checked={section.data.showWhatsAppButton !== false}
+                              onChange={(checked) =>
+                                updateSection(section.id, {
+                                  ...section,
+                                  data: {
+                                    ...section.data,
+                                    showWhatsAppButton: checked,
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {section.type === "process" && (
+                      <div className="space-y-4">
+                        <div className="space-y-3 rounded-lg border border-neutral-200 p-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                            Ordering Steps
+                          </p>
+                          {(section.data.steps || []).map((st, sIdx) => (
+                            <div
+                              key={sIdx}
+                              className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.6fr_auto] sm:items-end"
+                            >
+                              <Input
+                                label={`Step ${sIdx + 1} Title`}
+                                value={st.title}
+                                onChange={(e) => {
+                                  const next = [...(section.data.steps || [])];
+                                  next[sIdx] = { ...next[sIdx], title: e.target.value };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, steps: next },
+                                  });
+                                }}
+                              />
+                              <Input
+                                label="Description"
+                                value={st.description}
+                                onChange={(e) => {
+                                  const next = [...(section.data.steps || [])];
+                                  next[sIdx] = {
+                                    ...next[sIdx],
+                                    description: e.target.value,
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, steps: next },
+                                  });
+                                }}
+                              />
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="text-red-600"
+                                onClick={() =>
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: {
+                                      ...section.data,
+                                      steps: (section.data.steps || []).filter(
+                                        (_, i) => i !== sIdx
+                                      ),
+                                    },
+                                  })
+                                }
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  steps: [
+                                    ...(section.data.steps || []),
+                                    { title: "New Step", description: "" },
+                                  ],
+                                },
+                              })
+                            }
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Add Step
+                          </Button>
+                        </div>
+
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <Input
                             label="Audience Heading"

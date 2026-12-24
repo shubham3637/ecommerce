@@ -159,6 +159,29 @@ const whatWeDoSectionSchema = baseSection.extend({
   }),
 });
 
+const processSectionSchema = baseSection.extend({
+  type: z.literal("process"),
+  data: z.object({
+    steps: z
+      .array(
+        z.object({
+          title: z.string().trim().min(1).max(120),
+          description: z.string().trim().max(400).default(""),
+        })
+      )
+      .max(8)
+      .default([]),
+    audienceTitle: z.string().trim().max(160).optional().default(""),
+    audiences: z.array(z.string().trim().max(80)).max(16).optional().default([]),
+    noteHeading: z.string().trim().max(160).optional().default(""),
+    noteBody: z.string().trim().max(800).optional().default(""),
+    ctaText: z.string().trim().max(80).optional().default(""),
+    ctaUrl: optionalUrlSchema,
+    showWhatsAppButton: z.boolean().optional().default(true),
+    whatsappButtonLabel: z.string().trim().max(80).optional().default("Ask Us on WhatsApp"),
+  }),
+});
+
 const testimonialsSectionSchema = baseSection.extend({
   type: z.literal("testimonials"),
   data: z.object({
@@ -211,6 +234,7 @@ export const pageSectionSchema = z.discriminatedUnion("type", [
   productsSectionSchema,
   pricingSectionSchema,
   whatWeDoSectionSchema,
+  processSectionSchema,
   testimonialsSectionSchema,
   faqSectionSchema,
   ctaSectionSchema,
