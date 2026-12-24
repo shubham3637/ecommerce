@@ -168,6 +168,54 @@ function createDefaultSection(type: SectionType, order: number): PageSection {
           ],
         },
       };
+    case "what_we_do":
+      return {
+        ...base,
+        type: "what_we_do",
+        heading: "What We Do at Shreejiva",
+        subheading: "About Our Work",
+        data: {
+          introParagraphs: [
+            "Explain clearly in simple language what your business makes, how customization works, and how customers can order.",
+          ],
+          categories: [
+            {
+              icon: "Layers",
+              title: "Custom CNC & Laser Cutting",
+              subtitle: "Made to Measure",
+              description:
+                "Describe your CNC cutting work, materials, and custom design options.",
+              bullets: [
+                "3D HDHMR, MDF, Wood & Acrylic cutting",
+                "Custom sizes and designs",
+              ],
+              ctaText: "Explore Products",
+              ctaUrl: "/products",
+            },
+          ],
+          processTitle: "How Ordering Works",
+          processSubtitle: "Simple 4-step process from idea to doorstep delivery.",
+          steps: [
+            {
+              title: "Share Your Need",
+              description: "Pick a product or message your size & design on WhatsApp.",
+            },
+            {
+              title: "Price & Preview",
+              description: "Get exact pricing and confirm the design before work begins.",
+            },
+          ],
+          audienceTitle: "Who We Work For",
+          audiences: ["Homeowners", "Interior Designers", "Temples & Mandirs"],
+          noteHeading: "Have a custom idea or question?",
+          noteBody:
+            "Message us on WhatsApp and we will explain everything clearly and help you choose the right option.",
+          ctaText: "View All Products",
+          ctaUrl: "/products",
+          showWhatsAppButton: true,
+          whatsappButtonLabel: "Ask Us on WhatsApp",
+        },
+      };
     case "testimonials":
       return {
         ...base,
@@ -1155,6 +1203,390 @@ export function SectionBuilder({ sections, onChange }: SectionBuilderProps) {
                           >
                             <Plus className="h-3.5 w-3.5" /> Add Rate Tier
                           </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {section.type === "what_we_do" && (
+                      <div className="space-y-5">
+                        <Textarea
+                          label="Intro Paragraphs (separate paragraphs with a blank line)"
+                          rows={4}
+                          value={(section.data.introParagraphs || []).join("\n\n")}
+                          onChange={(e) =>
+                            updateSection(section.id, {
+                              ...section,
+                              data: {
+                                ...section.data,
+                                introParagraphs: e.target.value
+                                  .split(/\n\s*\n/)
+                                  .map((p) => p.trim())
+                                  .filter(Boolean),
+                              },
+                            })
+                          }
+                        />
+
+                        {/* Work Categories */}
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                            Work Category Cards
+                          </p>
+                          {(section.data.categories || []).map((cat, cIdx) => (
+                            <div
+                              key={cIdx}
+                              className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50/40 p-3"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold text-neutral-700">
+                                  Card #{cIdx + 1}
+                                </span>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-red-600"
+                                  onClick={() =>
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: {
+                                        ...section.data,
+                                        categories: section.data.categories.filter(
+                                          (_, i) => i !== cIdx
+                                        ),
+                                      },
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                <Select
+                                  label="Icon"
+                                  value={cat.icon || "Layers"}
+                                  onChange={(e) => {
+                                    const next = [...section.data.categories];
+                                    next[cIdx] = { ...next[cIdx], icon: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, categories: next },
+                                    });
+                                  }}
+                                >
+                                  {LUCIDE_ICON_OPTIONS.map((ic) => (
+                                    <option key={ic} value={ic}>
+                                      {ic}
+                                    </option>
+                                  ))}
+                                </Select>
+                                <Input
+                                  label="Small Eyebrow"
+                                  value={cat.subtitle || ""}
+                                  onChange={(e) => {
+                                    const next = [...section.data.categories];
+                                    next[cIdx] = { ...next[cIdx], subtitle: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, categories: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Card Title"
+                                  value={cat.title}
+                                  onChange={(e) => {
+                                    const next = [...section.data.categories];
+                                    next[cIdx] = { ...next[cIdx], title: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, categories: next },
+                                    });
+                                  }}
+                                />
+                              </div>
+                              <Textarea
+                                label="Description (easy language)"
+                                rows={2}
+                                value={cat.description}
+                                onChange={(e) => {
+                                  const next = [...section.data.categories];
+                                  next[cIdx] = {
+                                    ...next[cIdx],
+                                    description: e.target.value,
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, categories: next },
+                                  });
+                                }}
+                              />
+                              <Textarea
+                                label="Bullet Points (one per line)"
+                                rows={3}
+                                value={(cat.bullets || []).join("\n")}
+                                onChange={(e) => {
+                                  const next = [...section.data.categories];
+                                  next[cIdx] = {
+                                    ...next[cIdx],
+                                    bullets: e.target.value
+                                      .split("\n")
+                                      .map((l) => l.trim())
+                                      .filter(Boolean),
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, categories: next },
+                                  });
+                                }}
+                              />
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <Input
+                                  label="Link Label (optional)"
+                                  value={cat.ctaText || ""}
+                                  onChange={(e) => {
+                                    const next = [...section.data.categories];
+                                    next[cIdx] = { ...next[cIdx], ctaText: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, categories: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Link URL (optional)"
+                                  value={cat.ctaUrl || ""}
+                                  onChange={(e) => {
+                                    const next = [...section.data.categories];
+                                    next[cIdx] = { ...next[cIdx], ctaUrl: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, categories: next },
+                                    });
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  categories: [
+                                    ...(section.data.categories || []),
+                                    {
+                                      icon: "Layers",
+                                      title: "New Work Area",
+                                      subtitle: "",
+                                      description: "",
+                                      bullets: [],
+                                      ctaText: "",
+                                      ctaUrl: "",
+                                    },
+                                  ],
+                                },
+                              })
+                            }
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Add Work Card
+                          </Button>
+                        </div>
+
+                        {/* Process Steps */}
+                        <div className="space-y-3 rounded-lg border border-neutral-200 p-3">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <Input
+                              label="Process Heading"
+                              value={section.data.processTitle || ""}
+                              onChange={(e) =>
+                                updateSection(section.id, {
+                                  ...section,
+                                  data: { ...section.data, processTitle: e.target.value },
+                                })
+                              }
+                            />
+                            <Input
+                              label="Process Subheading"
+                              value={section.data.processSubtitle || ""}
+                              onChange={(e) =>
+                                updateSection(section.id, {
+                                  ...section,
+                                  data: {
+                                    ...section.data,
+                                    processSubtitle: e.target.value,
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                          {(section.data.steps || []).map((st, sIdx) => (
+                            <div key={sIdx} className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.6fr_auto] sm:items-end">
+                              <Input
+                                label={`Step ${sIdx + 1} Title`}
+                                value={st.title}
+                                onChange={(e) => {
+                                  const next = [...(section.data.steps || [])];
+                                  next[sIdx] = { ...next[sIdx], title: e.target.value };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, steps: next },
+                                  });
+                                }}
+                              />
+                              <Input
+                                label="Description"
+                                value={st.description}
+                                onChange={(e) => {
+                                  const next = [...(section.data.steps || [])];
+                                  next[sIdx] = {
+                                    ...next[sIdx],
+                                    description: e.target.value,
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, steps: next },
+                                  });
+                                }}
+                              />
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="text-red-600"
+                                onClick={() =>
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: {
+                                      ...section.data,
+                                      steps: (section.data.steps || []).filter(
+                                        (_, i) => i !== sIdx
+                                      ),
+                                    },
+                                  })
+                                }
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  steps: [
+                                    ...(section.data.steps || []),
+                                    { title: "New Step", description: "" },
+                                  ],
+                                },
+                              })
+                            }
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Add Step
+                          </Button>
+                        </div>
+
+                        {/* Audiences + Closing Note + CTAs */}
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <Input
+                            label="Audience Heading"
+                            value={section.data.audienceTitle || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, audienceTitle: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Audience Tags (comma-separated)"
+                            value={(section.data.audiences || []).join(", ")}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  audiences: e.target.value
+                                    .split(",")
+                                    .map((x) => x.trim())
+                                    .filter(Boolean),
+                                },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Bottom Note Heading"
+                            value={section.data.noteHeading || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, noteHeading: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Bottom Note Text"
+                            value={section.data.noteBody || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, noteBody: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Secondary Button Text"
+                            value={section.data.ctaText || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, ctaText: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Secondary Button URL"
+                            value={section.data.ctaUrl || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: { ...section.data, ctaUrl: e.target.value },
+                              })
+                            }
+                          />
+                          <Input
+                            label="WhatsApp Button Text"
+                            value={section.data.whatsappButtonLabel || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  whatsappButtonLabel: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                          <div className="flex items-end pb-1">
+                            <Switch
+                              label="Show WhatsApp Button"
+                              checked={section.data.showWhatsAppButton !== false}
+                              onChange={(checked) =>
+                                updateSection(section.id, {
+                                  ...section,
+                                  data: {
+                                    ...section.data,
+                                    showWhatsAppButton: checked,
+                                  },
+                                })
+                              }
+                            />
+                          </div>
                         </div>
                       </div>
                     )}

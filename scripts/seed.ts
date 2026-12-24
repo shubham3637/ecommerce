@@ -554,9 +554,127 @@ async function seed() {
           },
         },
         {
+          id: "home-what-we-do",
+          type: "what_we_do",
+          order: 3,
+          enabled: true,
+          heading: "Everything We Make at Shreejiva — Explained Simply",
+          subheading: "About Our Work",
+          data: {
+            introParagraphs: [
+              "Shreejiva is a Surat-based studio dedicated to custom CNC & laser-cut creations and handmade devotional poshak. Whether you are decorating your home, setting up a mandir, upgrading a shop or office, or dressing Laddu Gopal Ji, we craft quality pieces tailored to your exact requirement.",
+              "We keep everything simple and transparent — no confusing steps or hidden prices. Pick any ready product from our catalog, or simply message us your size, reference photo, and preferred color on WhatsApp to get it custom-made.",
+            ],
+            categories: [
+              {
+                icon: "Layers",
+                title: "CNC & 3D HDHMR Cutting Work",
+                subtitle: "Custom Machine Carving",
+                description:
+                  "Using precision CNC machines, we carve any design deeply and cleanly into strong HDHMR, MDF, wood, and acrylic sheets — ideal for modern homes, temples, showrooms, and offices.",
+                bullets: [
+                  "3D HDHMR Raw rates: 25 mm (₹1,000), 50 mm (₹2,000), and 100 mm (₹4,000) per sq. ft.",
+                  "Custom panels, TV backdrops, headboards, carved jali, and decorative partitions",
+                  "Smooth sanded edges ready for raw use or paint finish",
+                  "Custom color & painting available as per your choice (extra charge)",
+                ],
+                ctaText: "Explore Products",
+                ctaUrl: "/products",
+              },
+              {
+                icon: "Palette",
+                title: "Laddu Gopal Poshak & Devotional Vagha",
+                subtitle: "Handmade Shringar",
+                description:
+                  "We offer beautifully handmade Laddu Gopal / Thakorji Poshak (Vagha) with traditional embroidery, pearl work, stones, and festive detailing — thoughtfully crafted for daily darshan and special occasions.",
+                bullets: [
+                  "Multiple sizes available (Size 0, 1, 2, 3, 4, 6 & more) with clear size-wise pricing",
+                  "Peacock feather, festive, floral, and designer seasonal styles",
+                  "Rich hand finishing made with devotion and care",
+                  "Choose your exact size on the product page and order easily on WhatsApp",
+                ],
+                ctaText: "Browse Laddu Gopal Poshak",
+                ctaUrl: "/products?category=laddu-gopal-poshak",
+              },
+              {
+                icon: "Award",
+                title: "Mandir Art, Nameplates & Custom Decor",
+                subtitle: "Personalized Creations",
+                description:
+                  "From serene pooja room designs to personalized entrance nameplates, we craft pieces that bring identity and warmth to your space — made to match your exact size and style.",
+                bullets: [
+                  "Sacred mandir back panels, Om & lotus motifs, and 3D mandalas",
+                  "Custom home, flat, office, and shop nameplates in wood, MDF, or acrylic",
+                  "Made-to-measure sizing so every piece fits neatly",
+                  "Digital design preview shared before cutting for peace of mind",
+                ],
+                ctaText: "Request Custom Work",
+                ctaUrl: "/contact",
+              },
+              {
+                icon: "Cpu",
+                title: "Custom Orders, Color Finishing & Bulk Work",
+                subtitle: "Flexible & Growing Range",
+                description:
+                  "Our work goes beyond one category — we keep adding new CNC-machine products, utility items, and unique gift pieces. Share any idea with us and we help turn it into a finished product.",
+                bullets: [
+                  "Bring your own photo, sketch, or reference design for custom creation",
+                  "Matte, gloss, textured, or metallic custom color finishes (charges extra)",
+                  "Single custom pieces as well as bulk orders for designers, events & dealers",
+                  "Protective packaging and reliable pan-India shipping from Surat, Gujarat",
+                ],
+                ctaText: "Contact Our Team",
+                ctaUrl: "/contact",
+              },
+            ],
+            processTitle: "How Ordering Works — Simple & Clear",
+            processSubtitle: "Four easy steps from your idea to safe doorstep delivery.",
+            steps: [
+              {
+                title: "Choose or Share",
+                description:
+                  "Pick a product from our website or send your size, photo, or idea directly on WhatsApp.",
+              },
+              {
+                title: "Confirm Price & Preview",
+                description:
+                  "We share exact pricing (raw or with custom color) and a clear preview before work begins.",
+              },
+              {
+                title: "Crafted with Care",
+                description:
+                  "Your piece is precision-cut or hand-finished, quality-checked, and colored if requested.",
+              },
+              {
+                title: "Packed & Delivered",
+                description:
+                  "Every order is packed with protective cushioning and delivered safely across India.",
+              },
+            ],
+            audienceTitle: "Who We Work For",
+            audiences: [
+              "Homeowners",
+              "Interior Designers",
+              "Architects",
+              "Temples & Mandirs",
+              "Shops & Showrooms",
+              "Offices",
+              "Devotees & Gift Buyers",
+              "Bulk Buyers",
+            ],
+            noteHeading: "Not sure what size, thickness, or design to pick?",
+            noteBody:
+              "Just message us on WhatsApp in Gujarati, Hindi, or English — we will explain everything simply and suggest the best option for your budget.",
+            ctaText: "Browse All Products",
+            ctaUrl: "/products",
+            showWhatsAppButton: true,
+            whatsappButtonLabel: "Ask Us on WhatsApp",
+          },
+        },
+        {
           id: "home-story",
           type: "text_image",
-          order: 3,
+          order: 4,
           enabled: true,
           heading: "Thoughtful craftsmanship for every home & occasion",
           subheading: "Our Craft",
@@ -578,7 +696,7 @@ async function seed() {
         {
           id: "home-testimonials",
           type: "testimonials",
-          order: 4,
+          order: 5,
           enabled: true,
           heading: "What our customers say",
           subheading: "Customer Reviews",
@@ -587,7 +705,7 @@ async function seed() {
         {
           id: "home-cta",
           type: "cta",
-          order: 5,
+          order: 6,
           enabled: true,
           heading: "Looking for a custom order or bulk requirement?",
           subheading:

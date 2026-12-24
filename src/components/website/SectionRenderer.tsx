@@ -522,6 +522,223 @@ export async function SectionRenderer({
             );
           }
 
+          case "what_we_do": {
+            const d = section.data;
+            const waUrl =
+              d.showWhatsAppButton !== false
+                ? buildGeneralWhatsAppUrl(settings.whatsapp, settings.siteName)
+                : null;
+            return (
+              <section
+                key={section.id}
+                className="relative overflow-hidden bg-white py-20 sm:py-24"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  {/* Header + Easy-Language Intro */}
+                  <FadeIn className="mx-auto max-w-3xl text-center">
+                    {section.subheading && (
+                      <p className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/[0.06] px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--brand-primary)]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {section.subheading}
+                      </p>
+                    )}
+                    {section.heading && (
+                      <h2 className="mt-4 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl lg:text-[2.6rem]">
+                        {section.heading}
+                      </h2>
+                    )}
+                    {d.introParagraphs && d.introParagraphs.length > 0 && (
+                      <div className="mt-5 space-y-3.5 text-base leading-relaxed text-neutral-600 sm:text-[1.06rem]">
+                        {d.introParagraphs.map((para, i) => (
+                          <p key={i}>{para}</p>
+                        ))}
+                      </div>
+                    )}
+                  </FadeIn>
+
+                  {/* Detailed Work Category Cards */}
+                  {d.categories && d.categories.length > 0 && (
+                    <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+                      {d.categories.map((cat, idx) => (
+                        <FadeIn key={`${cat.title}-${idx}`} delay={idx * 0.06}>
+                          <div className="group flex h-full flex-col rounded-3xl border border-[var(--border-subtle)] bg-[var(--site-bg)] p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--brand-primary)]/35 hover:bg-white hover:shadow-lg sm:p-8">
+                            <div className="flex items-start gap-4">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-white">
+                                <DynamicIcon name={cat.icon} className="h-6 w-6" />
+                              </div>
+                              <div className="min-w-0">
+                                {cat.subtitle && (
+                                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+                                    {cat.subtitle}
+                                  </p>
+                                )}
+                                <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-bold text-neutral-950 sm:text-[1.35rem]">
+                                  {cat.title}
+                                </h3>
+                              </div>
+                            </div>
+
+                            {cat.description && (
+                              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+                                {cat.description}
+                              </p>
+                            )}
+
+                            {cat.bullets && cat.bullets.length > 0 && (
+                              <ul className="mt-5 flex-1 space-y-2.5 border-t border-neutral-200/70 pt-5">
+                                {cat.bullets.map((b, bIdx) => (
+                                  <li
+                                    key={bIdx}
+                                    className="flex items-start gap-2.5 text-sm text-neutral-700"
+                                  >
+                                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
+                                    <span>{b}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+
+                            {cat.ctaText && cat.ctaUrl && (
+                              <div className="mt-6 pt-2">
+                                <Link
+                                  href={cat.ctaUrl}
+                                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-primary)] transition hover:gap-2.5"
+                                >
+                                  {cat.ctaText}
+                                  <ArrowRight className="h-4 w-4" />
+                                </Link>
+                              </div>
+                            )}
+                          </div>
+                        </FadeIn>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Simple Step-by-Step Process */}
+                  {d.steps && d.steps.length > 0 && (
+                    <FadeIn className="mt-14">
+                      <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-muted)]/70 p-6 sm:p-10">
+                        <div className="mx-auto max-w-2xl text-center">
+                          {d.processTitle && (
+                            <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
+                              {d.processTitle}
+                            </h3>
+                          )}
+                          {d.processSubtitle && (
+                            <p className="mt-2 text-sm text-neutral-600 sm:text-base">
+                              {d.processSubtitle}
+                            </p>
+                          )}
+                        </div>
+
+                        <div
+                          className={cn(
+                            "mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2",
+                            d.steps.length >= 4
+                              ? "lg:grid-cols-4"
+                              : d.steps.length === 3
+                                ? "lg:grid-cols-3"
+                                : "lg:grid-cols-2"
+                          )}
+                        >
+                          {d.steps.map((step, sIdx) => (
+                            <div
+                              key={`${step.title}-${sIdx}`}
+                              className="relative flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-xs"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-sm font-bold text-white">
+                                  {sIdx + 1}
+                                </span>
+                                {sIdx < d.steps!.length - 1 && (
+                                  <ArrowRight className="hidden h-4 w-4 text-neutral-300 lg:block" />
+                                )}
+                              </div>
+                              <h4 className="mt-4 text-base font-bold text-neutral-950">
+                                {step.title}
+                              </h4>
+                              {step.description && (
+                                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+                                  {step.description}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </FadeIn>
+                  )}
+
+                  {/* Who We Work For + Note + Actions */}
+                  {(d.audiences?.length || d.noteHeading || d.noteBody || waUrl || (d.ctaText && d.ctaUrl)) && (
+                    <FadeIn className="mt-10">
+                      <div className="rounded-3xl border border-[var(--brand-primary)]/20 bg-gradient-to-br from-[var(--brand-primary)]/[0.04] via-white to-amber-50/40 p-6 sm:p-8">
+                        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                          <div className="space-y-4 lg:max-w-2xl">
+                            {d.audiences && d.audiences.length > 0 && (
+                              <div>
+                                {d.audienceTitle && (
+                                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--brand-primary)]">
+                                    {d.audienceTitle}
+                                  </p>
+                                )}
+                                <div className="flex flex-wrap gap-2">
+                                  {d.audiences.map((aud, aIdx) => (
+                                    <span
+                                      key={aIdx}
+                                      className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-800 shadow-2xs"
+                                    >
+                                      {aud}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {(d.noteHeading || d.noteBody) && (
+                              <div className="pt-1">
+                                {d.noteHeading && (
+                                  <h4 className="text-base font-bold text-neutral-950">
+                                    {d.noteHeading}
+                                  </h4>
+                                )}
+                                {d.noteBody && (
+                                  <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+                                    {d.noteBody}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 shrink-0">
+                            {waUrl && (
+                              <WhatsAppButton
+                                href={waUrl}
+                                label={d.whatsappButtonLabel || "Ask Us on WhatsApp"}
+                                size="lg"
+                              />
+                            )}
+                            {d.ctaText && d.ctaUrl && (
+                              <Link
+                                href={d.ctaUrl}
+                                className="inline-flex h-12 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-5 text-sm font-semibold text-neutral-900 transition hover:bg-neutral-50"
+                              >
+                                {d.ctaText}
+                                <ArrowRight className="h-4 w-4" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </FadeIn>
+                  )}
+                </div>
+              </section>
+            );
+          }
+
           case "testimonials": {
             const testimonials = await getActiveTestimonials({
               limit: section.data.limit ?? 6,

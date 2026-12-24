@@ -118,6 +118,47 @@ const pricingSectionSchema = baseSection.extend({
   }),
 });
 
+const whatWeDoSectionSchema = baseSection.extend({
+  type: z.literal("what_we_do"),
+  data: z.object({
+    introParagraphs: z.array(z.string().trim().max(1200)).max(6).optional().default([]),
+    categories: z
+      .array(
+        z.object({
+          icon: z.string().trim().max(40).optional().default("Layers"),
+          title: z.string().trim().min(1).max(120),
+          subtitle: z.string().trim().max(120).optional().default(""),
+          description: z.string().trim().max(1000).default(""),
+          bullets: z.array(z.string().trim().max(200)).max(10).optional().default([]),
+          ctaText: z.string().trim().max(80).optional().default(""),
+          ctaUrl: optionalUrlSchema,
+        })
+      )
+      .max(8)
+      .default([]),
+    processTitle: z.string().trim().max(160).optional().default(""),
+    processSubtitle: z.string().trim().max(240).optional().default(""),
+    steps: z
+      .array(
+        z.object({
+          title: z.string().trim().min(1).max(120),
+          description: z.string().trim().max(400).default(""),
+        })
+      )
+      .max(8)
+      .optional()
+      .default([]),
+    audienceTitle: z.string().trim().max(160).optional().default(""),
+    audiences: z.array(z.string().trim().max(80)).max(16).optional().default([]),
+    noteHeading: z.string().trim().max(160).optional().default(""),
+    noteBody: z.string().trim().max(800).optional().default(""),
+    ctaText: z.string().trim().max(80).optional().default(""),
+    ctaUrl: optionalUrlSchema,
+    showWhatsAppButton: z.boolean().optional().default(true),
+    whatsappButtonLabel: z.string().trim().max(80).optional().default("Ask Us on WhatsApp"),
+  }),
+});
+
 const testimonialsSectionSchema = baseSection.extend({
   type: z.literal("testimonials"),
   data: z.object({
@@ -169,6 +210,7 @@ export const pageSectionSchema = z.discriminatedUnion("type", [
   servicesSectionSchema,
   productsSectionSchema,
   pricingSectionSchema,
+  whatWeDoSectionSchema,
   testimonialsSectionSchema,
   faqSectionSchema,
   ctaSectionSchema,

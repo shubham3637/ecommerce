@@ -82,6 +82,10 @@ export const SECTION_TYPE_META: Record<
     label: "Custom Pricing / Rate Card",
     description: "Interactive per-sq.ft. rate cards, estimator, and WhatsApp quote.",
   },
+  what_we_do: {
+    label: "What We Do (Detailed Guide)",
+    description: "In-depth easy-language overview of work, categories, and process.",
+  },
   testimonials: {
     label: "Customer Reviews",
     description: "Customer stories, photos, and ratings pulled from MongoDB.",
