@@ -91,6 +91,33 @@ const productsSectionSchema = baseSection.extend({
   }),
 });
 
+const pricingSectionSchema = baseSection.extend({
+  type: z.literal("pricing"),
+  data: z.object({
+    materialLabel: z.string().trim().max(120).optional().default(""),
+    noteTitle: z.string().trim().max(160).optional().default(""),
+    noteDescription: z.string().trim().max(500).optional().default(""),
+    whatsappButtonLabel: z.string().trim().max(80).optional().default("Get Quote on WhatsApp"),
+    showEstimator: z.boolean().optional().default(true),
+    currency: z.string().trim().max(10).optional().default("INR"),
+    tiers: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(80),
+          price: z.number().min(0),
+          unit: z.string().trim().max(40).optional().default("sq. ft."),
+          badge: z.string().trim().max(60).optional().default(""),
+          popular: z.boolean().optional().default(false),
+          description: z.string().trim().max(300).optional().default(""),
+          highlights: z.array(z.string().trim().max(160)).max(8).optional().default([]),
+          depthPercent: z.number().min(5).max(100).optional().default(50),
+        })
+      )
+      .max(12)
+      .default([]),
+  }),
+});
+
 const testimonialsSectionSchema = baseSection.extend({
   type: z.literal("testimonials"),
   data: z.object({
@@ -141,6 +168,7 @@ export const pageSectionSchema = z.discriminatedUnion("type", [
   featuresSectionSchema,
   servicesSectionSchema,
   productsSectionSchema,
+  pricingSectionSchema,
   testimonialsSectionSchema,
   faqSectionSchema,
   ctaSectionSchema,

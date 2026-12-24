@@ -489,9 +489,74 @@ async function seed() {
           },
         },
         {
+          id: "home-cnc-pricing",
+          type: "pricing",
+          order: 2,
+          enabled: true,
+          heading: "Custom CNC Cutting Price List",
+          subheading: "3D HDHMR Raw · Per Sq. Ft.",
+          data: {
+            materialLabel:
+              "Get any custom design crafted in 3D HDHMR Raw at transparent per-square-foot rates",
+            noteTitle: "Custom Color Finish Available — Extra Charge",
+            noteDescription:
+              "Prices shown above are for 3D HDHMR Raw finish only. Color & painting charges are extra — matte, gloss, textured, or metallic shades are customized exactly the way you want.",
+            whatsappButtonLabel: "Inquire on WhatsApp",
+            showEstimator: true,
+            currency: "INR",
+            tiers: [
+              {
+                label: "25 mm",
+                price: 1000,
+                unit: "sq. ft.",
+                badge: "Slim 3D",
+                popular: false,
+                depthPercent: 30,
+                description:
+                  "Crisp low-relief 3D carving ideal for subtle highlights, mandir backdrops & sleek decor.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Clean sanded edges ready for finish",
+                ],
+              },
+              {
+                label: "50 mm",
+                price: 2000,
+                unit: "sq. ft.",
+                badge: "Most Popular",
+                popular: true,
+                depthPercent: 60,
+                description:
+                  "Rich dimensional depth with dramatic light-and-shadow play for feature walls & statements.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Balanced depth for bold 3D appeal",
+                ],
+              },
+              {
+                label: "100 mm",
+                price: 4000,
+                unit: "sq. ft.",
+                badge: "Deep Sculpted",
+                popular: false,
+                depthPercent: 100,
+                description:
+                  "Deep architectural 3D carving for luxury interiors, grand temples & signature installations.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Maximum 3D depth & bold presence",
+                ],
+              },
+            ],
+          },
+        },
+        {
           id: "home-story",
           type: "text_image",
-          order: 2,
+          order: 3,
           enabled: true,
           heading: "Thoughtful craftsmanship for every home & occasion",
           subheading: "Our Craft",
@@ -513,7 +578,7 @@ async function seed() {
         {
           id: "home-testimonials",
           type: "testimonials",
-          order: 3,
+          order: 4,
           enabled: true,
           heading: "What our customers say",
           subheading: "Customer Reviews",
@@ -522,7 +587,7 @@ async function seed() {
         {
           id: "home-cta",
           type: "cta",
-          order: 4,
+          order: 5,
           enabled: true,
           heading: "Looking for a custom order or bulk requirement?",
           subheading:

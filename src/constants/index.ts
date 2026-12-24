@@ -78,6 +78,10 @@ export const SECTION_TYPE_META: Record<
     label: "Products Showcase",
     description: "Live published products pulled dynamically from MongoDB.",
   },
+  pricing: {
+    label: "Custom Pricing / Rate Card",
+    description: "Interactive per-sq.ft. rate cards, estimator, and WhatsApp quote.",
+  },
   testimonials: {
     label: "Customer Reviews",
     description: "Customer stories, photos, and ratings pulled from MongoDB.",

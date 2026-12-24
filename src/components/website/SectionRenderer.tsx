@@ -28,6 +28,7 @@ import { FaqAccordion } from "@/components/website/FaqAccordion";
 import { EnquiryForm } from "@/components/website/EnquiryForm";
 import { WhatsAppButton } from "@/components/website/WhatsAppButton";
 import { TestimonialGallery } from "@/components/website/TestimonialGallery";
+import { PricingSection } from "@/components/website/PricingSection";
 import { JsonLd } from "@/components/common/JsonLd";
 import { FadeIn } from "@/components/common/MotionPrimitives";
 import { buildGeneralWhatsAppUrl } from "@/lib/utils/whatsapp";
@@ -496,6 +497,28 @@ export async function SectionRenderer({
                   </div>
                 </div>
               </section>
+            );
+          }
+
+          case "pricing": {
+            return (
+              <PricingSection
+                key={section.id}
+                heading={section.heading}
+                subheading={section.subheading}
+                materialLabel={section.data.materialLabel}
+                noteTitle={section.data.noteTitle}
+                noteDescription={section.data.noteDescription}
+                whatsappButtonLabel={section.data.whatsappButtonLabel}
+                showEstimator={section.data.showEstimator !== false}
+                currency={section.data.currency || "INR"}
+                tiers={section.data.tiers || []}
+                siteName={settings.siteName}
+                whatsappEnabled={Boolean(settings.whatsapp?.enabled)}
+                whatsappPhone={
+                  settings.whatsapp?.phoneNumber || settings.contactPhone || ""
+                }
+              />
             );
           }
 

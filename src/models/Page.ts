@@ -42,6 +42,7 @@ const PageSectionSchema = new Schema(
         "features",
         "services",
         "products",
+        "pricing",
         "testimonials",
         "faq",
         "cta",

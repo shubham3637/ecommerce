@@ -15,6 +15,7 @@ export type SectionType =
   | "features"
   | "services"
   | "products"
+  | "pricing"
   | "testimonials"
   | "faq"
   | "cta"
@@ -146,6 +147,30 @@ export interface ProductsSectionData extends PageSectionBase {
   };
 }
 
+export interface PricingTier {
+  label: string;
+  price: number;
+  unit?: string;
+  badge?: string;
+  popular?: boolean;
+  description?: string;
+  highlights?: string[];
+  depthPercent?: number;
+}
+
+export interface PricingSectionData extends PageSectionBase {
+  type: "pricing";
+  data: {
+    materialLabel?: string;
+    noteTitle?: string;
+    noteDescription?: string;
+    whatsappButtonLabel?: string;
+    showEstimator?: boolean;
+    currency?: string;
+    tiers: PricingTier[];
+  };
+}
+
 export interface TestimonialsSectionData extends PageSectionBase {
   type: "testimonials";
   data: {
@@ -188,6 +213,7 @@ export type PageSection =
   | FeaturesSectionData
   | ServicesSectionData
   | ProductsSectionData
+  | PricingSectionData
   | TestimonialsSectionData
   | FaqSectionData
   | CtaSectionData

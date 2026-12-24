@@ -108,6 +108,66 @@ function createDefaultSection(type: SectionType, order: number): PageSection {
           ctaUrl: "/products",
         },
       };
+    case "pricing":
+      return {
+        ...base,
+        type: "pricing",
+        heading: "Custom CNC Cutting Price List",
+        subheading: "3D HDHMR Raw Rates",
+        data: {
+          materialLabel: "3D HDHMR Raw — Custom CNC Cutting (Per Sq. Ft.)",
+          noteTitle: "Custom Color Finish Available (Extra Charge)",
+          noteDescription:
+            "Prices listed above are for 3D HDHMR Raw finish. Color & painting charges are extra and can be customized to any shade or finish you prefer.",
+          whatsappButtonLabel: "Get Quote on WhatsApp",
+          showEstimator: true,
+          currency: "INR",
+          tiers: [
+            {
+              label: "25 mm",
+              price: 1000,
+              unit: "sq. ft.",
+              badge: "Slim Relief",
+              popular: false,
+              depthPercent: 30,
+              description: "Crisp low-relief 3D carving ideal for sleek accents & mandir backs.",
+              highlights: [
+                "3D HDHMR Raw material included",
+                "Custom size & design supported",
+                "Smooth sanded CNC finish",
+              ],
+            },
+            {
+              label: "50 mm",
+              price: 2000,
+              unit: "sq. ft.",
+              badge: "Most Popular",
+              popular: true,
+              depthPercent: 60,
+              description: "Rich dimensional depth & bold shadow play for signature CNC pieces.",
+              highlights: [
+                "3D HDHMR Raw material included",
+                "Custom size & design supported",
+                "Balanced depth for crisp shadows",
+              ],
+            },
+            {
+              label: "100 mm",
+              price: 4000,
+              unit: "sq. ft.",
+              badge: "Deep 3D",
+              popular: false,
+              depthPercent: 100,
+              description: "Sculptural deep architectural carving for premium statement work.",
+              highlights: [
+                "3D HDHMR Raw material included",
+                "Custom size & design supported",
+                "Maximum 3D sculptural depth",
+              ],
+            },
+          ],
+        },
+      };
     case "testimonials":
       return {
         ...base,
@@ -837,6 +897,265 @@ export function SectionBuilder({ sections, onChange }: SectionBuilderProps) {
                             })
                           }
                         />
+                      </div>
+                    )}
+
+                    {section.type === "pricing" && (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                          <Input
+                            label="Material / Subtitle label"
+                            value={section.data.materialLabel || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  materialLabel: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                          <Input
+                            label="WhatsApp Button Label"
+                            value={section.data.whatsappButtonLabel || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  whatsappButtonLabel: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                          <Input
+                            label="Color / Extra Charge Note Title"
+                            value={section.data.noteTitle || ""}
+                            onChange={(e) =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  noteTitle: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                          <div className="flex items-end pb-1">
+                            <Switch
+                              label="Show Quick Sq. Ft. Calculator"
+                              checked={section.data.showEstimator !== false}
+                              onChange={(checked) =>
+                                updateSection(section.id, {
+                                  ...section,
+                                  data: {
+                                    ...section.data,
+                                    showEstimator: checked,
+                                  },
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                        <Textarea
+                          label="Color / Extra Charge Note Description"
+                          rows={2}
+                          value={section.data.noteDescription || ""}
+                          onChange={(e) =>
+                            updateSection(section.id, {
+                              ...section,
+                              data: {
+                                ...section.data,
+                                noteDescription: e.target.value,
+                              },
+                            })
+                          }
+                        />
+
+                        <div className="space-y-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                            Thickness / Rate Tiers
+                          </p>
+                          {(section.data.tiers || []).map((tier, tIdx) => (
+                            <div
+                              key={tIdx}
+                              className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50/40 p-3"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-neutral-700">
+                                  Tier #{tIdx + 1}
+                                </span>
+                                <div className="flex items-center gap-3">
+                                  <Switch
+                                    label="Highlight (Popular)"
+                                    checked={Boolean(tier.popular)}
+                                    onChange={(checked) => {
+                                      const next = [...section.data.tiers];
+                                      next[tIdx] = { ...next[tIdx], popular: checked };
+                                      updateSection(section.id, {
+                                        ...section,
+                                        data: { ...section.data, tiers: next },
+                                      });
+                                    }}
+                                  />
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="text-red-600"
+                                    onClick={() =>
+                                      updateSection(section.id, {
+                                        ...section,
+                                        data: {
+                                          ...section.data,
+                                          tiers: section.data.tiers.filter(
+                                            (_, i) => i !== tIdx
+                                          ),
+                                        },
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                                <Input
+                                  label="Thickness / Label"
+                                  value={tier.label}
+                                  onChange={(e) => {
+                                    const next = [...section.data.tiers];
+                                    next[tIdx] = { ...next[tIdx], label: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, tiers: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Price (INR)"
+                                  type="number"
+                                  min={0}
+                                  value={tier.price}
+                                  onChange={(e) => {
+                                    const next = [...section.data.tiers];
+                                    next[tIdx] = {
+                                      ...next[tIdx],
+                                      price: Number(e.target.value) || 0,
+                                    };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, tiers: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Unit"
+                                  value={tier.unit || "sq. ft."}
+                                  onChange={(e) => {
+                                    const next = [...section.data.tiers];
+                                    next[tIdx] = { ...next[tIdx], unit: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, tiers: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Badge"
+                                  value={tier.badge || ""}
+                                  onChange={(e) => {
+                                    const next = [...section.data.tiers];
+                                    next[tIdx] = { ...next[tIdx], badge: e.target.value };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, tiers: next },
+                                    });
+                                  }}
+                                />
+                                <Input
+                                  label="Depth Bar %"
+                                  type="number"
+                                  min={5}
+                                  max={100}
+                                  value={tier.depthPercent ?? 50}
+                                  onChange={(e) => {
+                                    const next = [...section.data.tiers];
+                                    next[tIdx] = {
+                                      ...next[tIdx],
+                                      depthPercent: Number(e.target.value) || 50,
+                                    };
+                                    updateSection(section.id, {
+                                      ...section,
+                                      data: { ...section.data, tiers: next },
+                                    });
+                                  }}
+                                />
+                              </div>
+                              <Input
+                                label="Short description"
+                                value={tier.description || ""}
+                                onChange={(e) => {
+                                  const next = [...section.data.tiers];
+                                  next[tIdx] = {
+                                    ...next[tIdx],
+                                    description: e.target.value,
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, tiers: next },
+                                  });
+                                }}
+                              />
+                              <Textarea
+                                label="Bullet highlights (one per line)"
+                                rows={2}
+                                value={(tier.highlights || []).join("\n")}
+                                onChange={(e) => {
+                                  const next = [...section.data.tiers];
+                                  next[tIdx] = {
+                                    ...next[tIdx],
+                                    highlights: e.target.value
+                                      .split("\n")
+                                      .map((l) => l.trim())
+                                      .filter(Boolean),
+                                  };
+                                  updateSection(section.id, {
+                                    ...section,
+                                    data: { ...section.data, tiers: next },
+                                  });
+                                }}
+                              />
+                            </div>
+                          ))}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              updateSection(section.id, {
+                                ...section,
+                                data: {
+                                  ...section.data,
+                                  tiers: [
+                                    ...(section.data.tiers || []),
+                                    {
+                                      label: "New mm",
+                                      price: 1000,
+                                      unit: "sq. ft.",
+                                      badge: "",
+                                      popular: false,
+                                      depthPercent: 50,
+                                      description: "",
+                                      highlights: [],
+                                    },
+                                  ],
+                                },
+                              })
+                            }
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Add Rate Tier
+                          </Button>
+                        </div>
                       </div>
                     )}
 
