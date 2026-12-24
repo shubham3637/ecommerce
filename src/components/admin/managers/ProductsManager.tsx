@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Copy, Package, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  GripVertical,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -100,7 +112,27 @@ export function ProductsManager() {
   const [saving, setSaving] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ProductRow | null>(null);
   const [deleting, setDeleting] = React.useState(false);
+  const [dragImageIdx, setDragImageIdx] = React.useState<number | null>(null);
+  const [dragOverImageIdx, setDragOverImageIdx] = React.useState<number | null>(null);
   const debounced = useDebounce(search, 250);
+
+  const moveImage = (fromIdx: number, toIdx: number) => {
+    setForm((prev) => {
+      if (
+        fromIdx === toIdx ||
+        fromIdx < 0 ||
+        toIdx < 0 ||
+        fromIdx >= prev.images.length ||
+        toIdx >= prev.images.length
+      ) {
+        return prev;
+      }
+      const next = [...prev.images];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return { ...prev, images: next };
+    });
+  };
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -619,10 +651,15 @@ export function ProductsManager() {
 
           {/* Product Images */}
           <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-neutral-900">
-                Product Images
-              </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-neutral-900">
+                  Product Images
+                </h4>
+                <p className="text-xs text-neutral-500">
+                  Drag cards or use arrows to change order. Image 1 is the main cover photo.
+                </p>
+              </div>
               <Button
                 size="sm"
                 variant="outline"
@@ -641,44 +678,145 @@ export function ProductsManager() {
                 No images added yet. Click &quot;Add Image&quot; to attach media.
               </p>
             ) : (
-              form.images.map((img, i) => (
-                <div key={i} className="space-y-2 border-t border-neutral-100 pt-3">
-                  <ImageUploadField
-                    label={`Image ${i + 1}`}
-                    value={img.url}
-                    folder="products"
-                    onChange={(url) => {
-                      const next = [...form.images];
-                      next[i] = { ...next[i], url };
-                      setForm({ ...form, images: next });
-                    }}
-                  />
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Alt text"
-                      value={img.alt}
-                      onChange={(e) => {
-                        const next = [...form.images];
-                        next[i] = { ...next[i], alt: e.target.value };
-                        setForm({ ...form, images: next });
+              <div className="space-y-3">
+                {form.images.map((img, i) => {
+                  const isFirst = i === 0;
+                  const isLast = i === form.images.length - 1;
+                  const isDragging = dragImageIdx === i;
+                  const isDragOver = dragOverImageIdx === i && dragImageIdx !== i;
+
+                  return (
+                    <div
+                      key={`${i}-${img.url.slice(-16)}`}
+                      draggable={form.images.length > 1}
+                      onDragStart={(e) => {
+                        setDragImageIdx(i);
+                        e.dataTransfer.effectAllowed = "move";
                       }}
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-red-500"
-                      onClick={() =>
-                        setForm({
-                          ...form,
-                          images: form.images.filter((_, idx) => idx !== i),
-                        })
-                      }
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragOverImageIdx !== i) setDragOverImageIdx(i);
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverImageIdx === i) setDragOverImageIdx(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragImageIdx !== null && dragImageIdx !== i) {
+                          moveImage(dragImageIdx, i);
+                        }
+                        setDragImageIdx(null);
+                        setDragOverImageIdx(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragImageIdx(null);
+                        setDragOverImageIdx(null);
+                      }}
+                      className={`space-y-2.5 rounded-xl border bg-white p-3 transition ${
+                        isDragging
+                          ? "opacity-50 border-dashed border-[var(--brand-primary)]"
+                          : isDragOver
+                            ? "border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/[0.03]"
+                            : isFirst
+                              ? "border-[var(--brand-primary)]/40 bg-[var(--brand-primary)]/[0.02]"
+                              : "border-neutral-200"
+                      }`}
                     >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))
+                      {/* Sort header toolbar */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          {form.images.length > 1 && (
+                            <span
+                              title="Drag to reorder"
+                              className="cursor-grab text-neutral-400 hover:text-neutral-700 active:cursor-grabbing"
+                            >
+                              <GripVertical className="h-4 w-4" />
+                            </span>
+                          )}
+                          <span className="text-xs font-semibold text-neutral-800">
+                            Image {i + 1}
+                          </span>
+                          {isFirst && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-primary)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                              <Star className="h-2.5 w-2.5 fill-current" /> Cover
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {!isFirst && (
+                            <button
+                              type="button"
+                              onClick={() => moveImage(i, 0)}
+                              title="Set as main cover photo"
+                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 px-2 text-[11px] font-medium text-neutral-700 transition hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+                            >
+                              <Star className="h-3 w-3" /> Make Cover
+                            </button>
+                          )}
+                          {form.images.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isFirst}
+                                onClick={() => moveImage(i, i - 1)}
+                                title="Move up"
+                                aria-label={`Move image ${i + 1} up`}
+                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-neutral-200 text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isLast}
+                                onClick={() => moveImage(i, i + 1)}
+                                title="Move down"
+                                aria-label={`Move image ${i + 1} down`}
+                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-neutral-200 text-neutral-600 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                images: form.images.filter((_, idx) => idx !== i),
+                              })
+                            }
+                            title="Delete image slot"
+                            aria-label={`Remove image ${i + 1}`}
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-red-500 transition hover:bg-red-50"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <ImageUploadField
+                        value={img.url}
+                        folder="products"
+                        onChange={(url) => {
+                          const next = [...form.images];
+                          next[i] = { ...next[i], url };
+                          setForm({ ...form, images: next });
+                        }}
+                      />
+                      <Input
+                        placeholder="Alt text"
+                        value={img.alt}
+                        onChange={(e) => {
+                          const next = [...form.images];
+                          next[i] = { ...next[i], alt: e.target.value };
+                          setForm({ ...form, images: next });
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
 
