@@ -186,7 +186,7 @@ export function MediaManager() {
             <EmptyState
               icon={<FolderOpen className="h-6 w-6" />}
               title="No media uploaded yet"
-              description="Upload JPEG, PNG, WebP, GIF, AVIF, or safe SVG images (up to 5 MB each)."
+              description="Upload JPEG, PNG, WebP, GIF, AVIF, ICO, or safe SVG images (up to 5 MB each)."
               action={
                 <Button size="sm" onClick={() => fileRef.current?.click()}>
                   <Upload className="h-3.5 w-3.5" /> Upload Images

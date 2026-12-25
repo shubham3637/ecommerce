@@ -10,12 +10,13 @@ interface SafeImageProps extends Omit<ImageProps, "src"> {
  */
 export function SafeImage({ src, alt, ...props }: SafeImageProps) {
   const isLocalApiUpload = src.startsWith("/api/uploads/");
-  const isSvg = src.toLowerCase().endsWith(".svg");
+  const lower = src.toLowerCase();
+  const isUnoptimizable = lower.endsWith(".svg") || lower.endsWith(".ico");
   return (
     <Image
       src={src}
       alt={alt}
-      unoptimized={isLocalApiUpload || isSvg || props.unoptimized}
+      unoptimized={isLocalApiUpload || isUnoptimizable || props.unoptimized}
       {...props}
     />
   );

@@ -14,6 +14,8 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/gif",
   "image/avif",
   "image/svg+xml",
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
 ] as const;
 
 export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB

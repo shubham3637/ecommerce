@@ -22,6 +22,8 @@ const MIME_TO_EXT: Record<string, string> = {
   "image/gif": ".gif",
   "image/avif": ".avif",
   "image/svg+xml": ".svg",
+  "image/x-icon": ".ico",
+  "image/vnd.microsoft.icon": ".ico",
 };
 
 function sanitizeBaseName(name: string): string {
@@ -68,6 +70,16 @@ function hasValidImageSignature(buffer: Buffer, mimeType: string): boolean {
         buffer.length >= 12 &&
         buffer.subarray(4, 8).toString("ascii") === "ftyp"
       );
+    case "image/x-icon":
+    case "image/vnd.microsoft.icon":
+      return (
+        buffer.length >= 6 &&
+        buffer[0] === 0x00 &&
+        buffer[1] === 0x00 &&
+        buffer[2] === 0x01 &&
+        buffer[3] === 0x00 &&
+        (buffer[4] | (buffer[5] << 8)) >= 1
+      );
     case "image/svg+xml": {
       const text = buffer.subarray(0, 512).toString("utf8").toLowerCase();
       // Reject SVGs containing script tags or inline event handlers
@@ -88,7 +100,7 @@ export function validateImageFile(file: File): void {
     )
   ) {
     throw new Error(
-      `Unsupported image type "${file.type}". Allowed: JPEG, PNG, WebP, GIF, AVIF, SVG.`
+      `Unsupported image type "${file.type}". Allowed: JPEG, PNG, WebP, GIF, AVIF, SVG, ICO.`
     );
   }
   if (file.size <= 0) {
