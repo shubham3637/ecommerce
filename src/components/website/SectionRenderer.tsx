@@ -12,7 +12,6 @@ import {
   HeartHandshake,
   Layers,
   Lock,
-  Mail,
   MapPin,
   Palette,
   Phone,
@@ -37,7 +36,12 @@ import {
   getActiveTestimonials,
   getPublishedProducts,
 } from "@/services/public-data";
-import { formatCurrency, getProductPriceRange } from "@/lib/utils/format";
+import {
+  buildGoogleMapsUrl,
+  buildTelHref,
+  formatCurrency,
+  getProductPriceRange,
+} from "@/lib/utils/format";
 import type { PageSection, WebsiteSettingsDTO } from "@/types";
 import { cn } from "@/lib/utils/cn";
 
@@ -1063,6 +1067,12 @@ export async function SectionRenderer({
               settings.whatsapp,
               settings.siteName
             );
+            const callPhone =
+              settings.contactPhone?.trim() ||
+              settings.whatsapp?.phoneNumber?.trim() ||
+              "";
+            const telHref = buildTelHref(callPhone);
+            const mapsUrl = buildGoogleMapsUrl(settings.address);
             return (
               <section key={section.id} className="py-20 sm:py-24">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -1083,30 +1093,33 @@ export async function SectionRenderer({
                           {section.heading || "Get in touch"}
                         </h2>
                         <div className="space-y-4 text-sm text-neutral-600">
-                          {settings.contactEmail && (
-                            <div className="flex items-start gap-3">
-                              <Mail className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
-                              <div>
-                                <p className="font-semibold text-neutral-900">Email</p>
-                                <p>{settings.contactEmail}</p>
-                              </div>
-                            </div>
-                          )}
-                          {settings.contactPhone && (
+                          {telHref && (
                             <div className="flex items-start gap-3">
                               <Phone className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
                               <div>
-                                <p className="font-semibold text-neutral-900">Phone</p>
-                                <p>{settings.contactPhone}</p>
+                                <p className="font-semibold text-neutral-900">Phone / Call</p>
+                                <a
+                                  href={telHref}
+                                  className="hover:text-[var(--brand-primary)] hover:underline"
+                                >
+                                  {callPhone}
+                                </a>
                               </div>
                             </div>
                           )}
                           {settings.address && (
                             <div className="flex items-start gap-3">
-                              <MapPin className="mt-0.5 h-5 w-5 text-[var(--brand-primary)]" />
+                              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand-primary)]" />
                               <div>
                                 <p className="font-semibold text-neutral-900">Address</p>
-                                <p>{settings.address}</p>
+                                <a
+                                  href={mapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="hover:text-[var(--brand-primary)] hover:underline"
+                                >
+                                  {settings.address}
+                                </a>
                               </div>
                             </div>
                           )}

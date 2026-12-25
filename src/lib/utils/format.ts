@@ -98,3 +98,14 @@ export function getProductPriceRange(product: {
 
   return { display, minPrice, maxPrice, hasRange, compareAt: firstCompare };
 }
+
+export function buildGoogleMapsUrl(address: string | undefined): string {
+  const clean = (address || "").trim();
+  if (!clean) return "";
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clean)}`;
+}
+
+export function buildTelHref(phone: string | undefined): string {
+  const clean = (phone || "").replace(/[^\d+]/g, "");
+  return clean ? `tel:${clean}` : "";
+}

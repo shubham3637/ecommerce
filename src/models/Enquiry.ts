@@ -18,7 +18,7 @@ export interface IEnquiry extends Document {
 const EnquirySchema = new Schema<IEnquiry>(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
-    email: { type: String, required: true, lowercase: true, trim: true },
+    email: { type: String, default: "", lowercase: true, trim: true },
     phone: { type: String, default: "", trim: true, maxlength: 30 },
     subject: { type: String, required: true, trim: true, maxlength: 180 },
     message: { type: String, required: true, trim: true, maxlength: 3000 },

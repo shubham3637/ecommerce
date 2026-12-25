@@ -94,29 +94,21 @@ export function EnquiryForm({
           {...register("name")}
         />
         <Input
-          label="Email address"
-          type="email"
+          label="Phone / WhatsApp number"
+          type="tel"
           required
-          placeholder="you@example.com"
-          error={errors.email?.message}
-          {...register("email")}
-        />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input
-          label="Phone number"
           placeholder="+91 99258 96748"
           error={errors.phone?.message}
           {...register("phone")}
         />
-        <Input
-          label="Subject"
-          required
-          placeholder="How can we help?"
-          error={errors.subject?.message}
-          {...register("subject")}
-        />
       </div>
+      <Input
+        label="Subject"
+        required
+        placeholder="How can we help?"
+        error={errors.subject?.message}
+        {...register("subject")}
+      />
       <Textarea
         label="Message"
         required

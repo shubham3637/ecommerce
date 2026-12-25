@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { SafeImage } from "@/components/website/SafeImage";
+import { buildGoogleMapsUrl, buildTelHref } from "@/lib/utils/format";
 import { buildGeneralWhatsAppUrl } from "@/lib/utils/whatsapp";
 import type { WebsiteSettingsDTO } from "@/types";
 
@@ -10,9 +11,8 @@ export function Footer({ settings }: { settings: WebsiteSettingsDTO }) {
   const whatsappUrl = buildGeneralWhatsAppUrl(settings.whatsapp, settings.siteName);
   const callPhone =
     settings.contactPhone?.trim() || settings.whatsapp?.phoneNumber?.trim() || "";
-  const cleanCallHref = callPhone
-    ? `tel:${callPhone.replace(/[^\d+]/g, "")}`
-    : "";
+  const cleanCallHref = buildTelHref(callPhone);
+  const mapsUrl = buildGoogleMapsUrl(settings.address);
   const showServices = settings.features?.showServices ?? false;
   const showBlogs = settings.features?.showBlogs ?? false;
   const visibleFooterLinks = settings.footerLinks.filter((link) => {
@@ -120,41 +120,36 @@ export function Footer({ settings }: { settings: WebsiteSettingsDTO }) {
               Contact
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-neutral-400">
-              {settings.contactEmail && (
-                <li className="flex items-start gap-2.5">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" />
-                  <a
-                    href={`mailto:${settings.contactEmail}`}
-                    className="hover:text-white transition"
-                  >
-                    {settings.contactEmail}
-                  </a>
-                </li>
-              )}
-              {settings.contactPhone && (
+              {cleanCallHref && (
                 <li className="flex items-start gap-2.5">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" />
                   <a
-                    href={`tel:${settings.contactPhone}`}
+                    href={cleanCallHref}
                     className="hover:text-white transition"
                   >
-                    {settings.contactPhone}
+                    {callPhone}
                   </a>
                 </li>
               )}
               {settings.address && (
                 <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" />
-                  <span>{settings.address}</span>
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open location in Google Maps"
+                    className="hover:text-white hover:underline transition"
+                  >
+                    {settings.address}
+                  </a>
                 </li>
               )}
-              {!settings.contactEmail &&
-                !settings.contactPhone &&
-                !settings.address && (
-                  <li className="text-xs text-neutral-500">
-                    Contact information coming soon.
-                  </li>
-                )}
+              {!cleanCallHref && !settings.address && (
+                <li className="text-xs text-neutral-500">
+                  Contact information coming soon.
+                </li>
+              )}
             </ul>
           </div>
         </div>
