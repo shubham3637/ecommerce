@@ -63,7 +63,7 @@ async function seed() {
       address: "Surat, Gujarat, India",
       businessHours: "Mon – Sat · 10:00 AM – 7:00 PM IST",
       socialLinks: {
-        instagram: "https://instagram.com",
+        instagram: "https://www.instagram.com/shree_jiva_/",
       },
       headerNav: [
         { label: "Home", href: "/" },
