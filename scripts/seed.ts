@@ -68,6 +68,7 @@ async function seed() {
       headerNav: [
         { label: "Home", href: "/" },
         { label: "Products", href: "/products" },
+        { label: "Pricing", href: "/pricing" },
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" },
       ],
@@ -77,6 +78,7 @@ async function seed() {
         "Handcrafted Laddu Gopal Poshak, precision CNC & laser-cut creations, custom nameplates, and home & mandir essentials — crafted with care in Surat, Gujarat.",
       footerLinks: [
         { label: "Products", href: "/products" },
+        { label: "Pricing", href: "/pricing" },
         { label: "About Us", href: "/about" },
         { label: "Contact", href: "/contact" },
       ],
@@ -806,6 +808,131 @@ async function seed() {
         title: "About Us — Shreejiva",
         description:
           "Discover Shreejiva — handcrafted Laddu Gopal Poshak, precision CNC & laser-cut creations, custom nameplates, and decor made in Surat, Gujarat.",
+      },
+    });
+  }
+
+  const existingPricing = await Page.findOne({ slug: "pricing" });
+  if (!existingPricing) {
+    await Page.create({
+      title: "Pricing",
+      slug: "pricing",
+      summary:
+        "Transparent per-sq.ft. 3D HDHMR Raw CNC cutting rates (25 mm, 50 mm, 100 mm) with custom color options and instant price estimator.",
+      status: "published",
+      isSystem: false,
+      showInNav: true,
+      navOrder: 2,
+      sections: [
+        {
+          id: "pricing-cnc-rates",
+          type: "pricing",
+          order: 0,
+          enabled: true,
+          heading: "Custom CNC Cutting Price List",
+          subheading: "3D HDHMR Raw · Per Sq. Ft.",
+          data: {
+            materialLabel:
+              "Get any custom design crafted in 3D HDHMR Raw at transparent per-square-foot rates",
+            noteTitle: "Custom Color Finish Available — Extra Charge",
+            noteDescription:
+              "Prices shown above are for 3D HDHMR Raw finish only. Color & painting charges are extra — matte, gloss, textured, or metallic shades are customized exactly the way you want.",
+            whatsappButtonLabel: "Inquire on WhatsApp",
+            showEstimator: true,
+            currency: "INR",
+            tiers: [
+              {
+                label: "25 mm",
+                price: 1000,
+                unit: "sq. ft.",
+                badge: "Slim 3D",
+                popular: false,
+                depthPercent: 30,
+                description:
+                  "Crisp low-relief 3D carving ideal for subtle highlights, mandir backdrops & sleek decor.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Clean sanded edges ready for finish",
+                ],
+              },
+              {
+                label: "50 mm",
+                price: 2000,
+                unit: "sq. ft.",
+                badge: "Most Popular",
+                popular: true,
+                depthPercent: 60,
+                description:
+                  "Rich dimensional depth with dramatic light-and-shadow play for feature walls & statements.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Balanced depth for bold 3D appeal",
+                ],
+              },
+              {
+                label: "100 mm",
+                price: 4000,
+                unit: "sq. ft.",
+                badge: "Deep Sculpted",
+                popular: false,
+                depthPercent: 100,
+                description:
+                  "Deep architectural 3D carving for luxury interiors, grand temples & signature installations.",
+                highlights: [
+                  "3D HDHMR Raw material & CNC cutting",
+                  "Any custom size & design supported",
+                  "Maximum 3D depth & bold presence",
+                ],
+              },
+            ],
+          },
+        },
+        {
+          id: "pricing-faq",
+          type: "faq",
+          order: 1,
+          enabled: true,
+          heading: "Pricing & Custom Order FAQs",
+          subheading: "Good to Know",
+          data: {
+            items: [
+              {
+                question: "Are color and painting charges included in these rates?",
+                answer:
+                  "No, the per sq. ft. prices shown above (25 mm ₹1,000, 50 mm ₹2,000, 100 mm ₹4,000) are for 3D HDHMR Raw finish only. Custom color, matte, gloss, textured, or metallic finishing charges are quoted extra as per your choice.",
+              },
+              {
+                question: "How do I calculate the estimated price for my size?",
+                answer:
+                  "Multiply Width (ft) × Height (ft) to get total square feet, then multiply by your chosen thickness rate. You can also use the Quick Estimate Calculator above and send it directly on WhatsApp.",
+              },
+              {
+                question: "Can I send my own design photo or custom size?",
+                answer:
+                  "Yes! Share your design reference, sketch, or required dimensions on WhatsApp. We will confirm exact pricing and share a digital preview before starting CNC cutting.",
+              },
+              {
+                question: "Do you offer bulk pricing or pan-India shipping?",
+                answer:
+                  "Yes, we welcome single custom pieces as well as bulk orders for interior designers, architects, and showrooms. Every order is securely packed and shipped pan-India from Surat, Gujarat.",
+              },
+            ],
+          },
+        },
+      ],
+      seo: {
+        title: "CNC Cutting Price List — 3D HDHMR Raw Rates | Shreejiva",
+        description:
+          "Check transparent per-square-foot 3D HDHMR Raw CNC cutting rates at Shreejiva: 25 mm ₹1,000, 50 mm ₹2,000, and 100 mm ₹4,000 per sq. ft. Custom color available extra.",
+        keywords: [
+          "shreejiva pricing",
+          "cnc cutting price per sq ft",
+          "3d hdhmr raw price",
+          "25mm 50mm 100mm cnc price india",
+          "cnc cutting surat rate",
+        ],
       },
     });
   }
