@@ -59,7 +59,7 @@ async function seed() {
       tagline:
         "Handcrafted Devotional Poshak, CNC Creations & Custom Decor — Made in India.",
       contactEmail: "hello@shreejiva.in",
-      contactPhone: "+91 95860 00395",
+      contactPhone: "+91 99258 96748",
       address: "Surat, Gujarat, India",
       businessHours: "Mon – Sat · 10:00 AM – 7:00 PM IST",
       socialLinks: {
@@ -114,7 +114,7 @@ async function seed() {
       },
       whatsapp: {
         enabled: true,
-        phoneNumber: "+91 95860 00395",
+        phoneNumber: "+91 99258 96748",
         buttonLabel: "Inquire on WhatsApp",
         defaultMessage:
           "Hello {{siteName}}, I would like to inquire about your products.",
