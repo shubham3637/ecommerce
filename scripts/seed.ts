@@ -60,7 +60,8 @@ async function seed() {
         "Handcrafted Devotional Poshak, CNC Creations & Custom Decor — Made in India.",
       contactEmail: "hello@shreejiva.in",
       contactPhone: "+91 99258 96748",
-      address: "Surat, Gujarat, India",
+      address:
+        "Shed No. 11, Silver Farm, Near Jivan Jyot Circle, Punagam, Varacha, Surat - 395011, Gujarat, India",
       businessHours: "Mon – Sat · 10:00 AM – 7:00 PM IST",
       socialLinks: {
         instagram: "https://www.instagram.com/shree_jiva_/",
