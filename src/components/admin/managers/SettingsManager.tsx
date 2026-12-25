@@ -67,6 +67,7 @@ const defaultSettings: WebsiteSettingsDTO = {
     showServices: false,
     showBlogs: false,
     showFloatingInstagram: true,
+    showFloatingCall: true,
   },
   whatsapp: {
     enabled: true,
@@ -269,7 +270,7 @@ export function SettingsManager() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Switch
               label="Enable WhatsApp Inquiry Buttons"
               description="Shows WhatsApp buttons on products & contact."
@@ -302,6 +303,20 @@ export function SettingsManager() {
                   features: {
                     ...form.features,
                     showFloatingInstagram: checked,
+                  },
+                })
+              }
+            />
+            <Switch
+              label="Show Floating Call Button"
+              description="Uses Contact Phone (or WhatsApp number) for direct calls."
+              checked={form.features.showFloatingCall !== false}
+              onChange={(checked) =>
+                setForm({
+                  ...form,
+                  features: {
+                    ...form.features,
+                    showFloatingCall: checked,
                   },
                 })
               }

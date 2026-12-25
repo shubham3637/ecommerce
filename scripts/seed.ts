@@ -110,6 +110,7 @@ async function seed() {
         showServices: false,
         showBlogs: false,
         showFloatingInstagram: true,
+        showFloatingCall: true,
       },
       whatsapp: {
         enabled: true,

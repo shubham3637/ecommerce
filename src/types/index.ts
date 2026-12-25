@@ -299,6 +299,7 @@ export interface SiteFeatures {
   showServices: boolean;
   showBlogs: boolean;
   showFloatingInstagram: boolean;
+  showFloatingCall: boolean;
 }
 
 export interface WhatsAppSettings {

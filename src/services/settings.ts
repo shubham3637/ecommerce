@@ -60,6 +60,7 @@ export const NEUTRAL_DEFAULT_SETTINGS: WebsiteSettingsDTO = {
     showServices: false,
     showBlogs: false,
     showFloatingInstagram: true,
+    showFloatingCall: true,
   },
   whatsapp: {
     enabled: true,
@@ -136,6 +137,7 @@ export async function getWebsiteSettings(): Promise<{
           showServices: doc.features?.showServices ?? false,
           showBlogs: doc.features?.showBlogs ?? false,
           showFloatingInstagram: doc.features?.showFloatingInstagram ?? true,
+          showFloatingCall: doc.features?.showFloatingCall ?? true,
         },
         whatsapp: {
           enabled: doc.whatsapp?.enabled ?? true,

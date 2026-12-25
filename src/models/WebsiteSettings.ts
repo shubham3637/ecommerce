@@ -100,6 +100,7 @@ const WebsiteSettingsSchema = new Schema<IWebsiteSettings>(
       showServices: { type: Boolean, default: false },
       showBlogs: { type: Boolean, default: false },
       showFloatingInstagram: { type: Boolean, default: true },
+      showFloatingCall: { type: Boolean, default: true },
     },
     whatsapp: {
       enabled: { type: Boolean, default: true },

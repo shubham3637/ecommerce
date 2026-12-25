@@ -88,9 +88,15 @@ export const settingsSchema = z.object({
       showServices: z.boolean().optional().default(false),
       showBlogs: z.boolean().optional().default(false),
       showFloatingInstagram: z.boolean().optional().default(true),
+      showFloatingCall: z.boolean().optional().default(true),
     })
     .optional()
-    .default({ showServices: false, showBlogs: false, showFloatingInstagram: true }),
+    .default({
+      showServices: false,
+      showBlogs: false,
+      showFloatingInstagram: true,
+      showFloatingCall: true,
+    }),
   whatsapp: z
     .object({
       enabled: z.boolean().optional().default(true),

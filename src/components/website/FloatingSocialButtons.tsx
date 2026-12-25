@@ -1,5 +1,6 @@
 "use client";
 
+import { Phone } from "lucide-react";
 import { motion } from "motion/react";
 
 function WhatsAppSvg({ className = "h-7 w-7" }: { className?: string }) {
@@ -22,14 +23,19 @@ interface FloatingSocialButtonsProps {
   whatsappUrl: string | null;
   whatsappLabel?: string;
   instagramUrl: string | null;
+  callPhone?: string | null;
 }
 
 export function FloatingSocialButtons({
   whatsappUrl,
   whatsappLabel = "Inquire on WhatsApp",
   instagramUrl,
+  callPhone,
 }: FloatingSocialButtonsProps) {
-  if (!whatsappUrl && !instagramUrl) return null;
+  const cleanPhone = (callPhone || "").replace(/[^\d+]/g, "");
+  const callUrl = cleanPhone ? `tel:${cleanPhone}` : null;
+
+  if (!whatsappUrl && !instagramUrl && !callUrl) return null;
 
   return (
     <div
@@ -41,6 +47,39 @@ export function FloatingSocialButtons({
       }}
       className="flex flex-col items-end gap-3.5"
     >
+      {/* Floating Direct Call Button */}
+      {callUrl && (
+        <motion.a
+          initial={{ opacity: 0, y: 18, scale: 0.7 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.38, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          href={callUrl}
+          aria-label={`Call ${callPhone}`}
+          className="group relative flex items-center"
+        >
+          <span className="pointer-events-none mr-3 hidden rounded-full bg-neutral-900/90 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 translate-x-2 sm:inline-block">
+            Call {callPhone}
+          </span>
+          <span className="relative flex h-13 w-13 items-center justify-center rounded-full shadow-xl ring-2 ring-white transition-transform duration-200 group-hover:scale-110">
+            <span
+              className="animate-pulse-ring pointer-events-none absolute inset-0 rounded-full"
+              style={{
+                backgroundColor: "#2563eb",
+                animationDelay: "1.5s",
+              }}
+            />
+            <span
+              className="relative flex h-13 w-13 items-center justify-center rounded-full text-white"
+              style={{
+                background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+              }}
+            >
+              <Phone className="group-hover-wiggle h-6 w-6" />
+            </span>
+          </span>
+        </motion.a>
+      )}
+
       {/* Floating Instagram Button */}
       {instagramUrl && (
         <motion.a

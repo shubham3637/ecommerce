@@ -34,6 +34,10 @@ export default async function WebsiteLayout({
     settings.socialLinks?.instagram?.trim()
       ? settings.socialLinks.instagram.trim()
       : null;
+  const floatingCallPhone =
+    settings.features?.showFloatingCall !== false
+      ? settings.contactPhone?.trim() || settings.whatsapp?.phoneNumber?.trim() || null
+      : null;
 
   return (
     <>
@@ -47,6 +51,7 @@ export default async function WebsiteLayout({
         whatsappUrl={floatingWaUrl}
         whatsappLabel={settings.whatsapp?.buttonLabel || "Inquire on WhatsApp"}
         instagramUrl={floatingInstagramUrl}
+        callPhone={floatingCallPhone}
       />
     </>
   );
